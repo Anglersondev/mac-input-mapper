@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/icon.png" width="160" alt="Mouse Fix Pro icon, a mouse utility for Mac">
+<img src="docs/icon.png" width="160" alt="Mouse Mapper Mac icon, a mouse utility for Mac">
 
 # Mouse Mapper Mac
 
@@ -13,22 +13,22 @@ Assign Mission Control or shortcuts to extra buttons, tune scrolling, and disabl
 [![Swift](https://img.shields.io/badge/Swift-100%25-F05138?logo=swift&logoColor=white)](#how-it-works)
 [![Free](https://img.shields.io/badge/price-free-18A0FB)](#install)
 
-[**⬇️ Download Mouse Fix Pro**](https://github.com/Anglersondev/mouse-mapper-mac/releases/latest) · [Features](#features) · [Comparison](#mouse-fix-pro-vs-mac-mouse-fix-3) · [FAQ](#faq) · [Português](README.pt-BR.md)
+[**⬇️ Download Mouse Mapper Mac**](https://github.com/Anglersondev/mouse-mapper-mac/releases/latest) · [Features](#features) · [Comparison](#mouse-mapper-mac-vs-mac-mouse-fix-3) · [FAQ](#faq) · [Português](README.pt-BR.md)
 
 </div>
 
 ---
 
-## What is Mouse Fix Pro?
+## What is Mouse Mapper Mac?
 
-**Mouse Fix Pro** is a **macOS 13+** utility for third-party USB and Bluetooth mice. It combines extra-button mapping, scrolling controls, pointer speed, and mouse gestures in one native Swift app. Compatibility depends on the signals a particular mouse exposes to macOS; proprietary buttons may require their manufacturer's software.
+**Mouse Mapper Mac** is a **macOS 13+** utility for third-party USB and Bluetooth mice. It combines extra-button mapping, scrolling controls, pointer speed, and mouse gestures in one native Swift app. Compatibility depends on the signals a particular mouse exposes to macOS; proprietary buttons may require their manufacturer's software.
 
 With it you can:
 
 - **Remap supported mouse side buttons on Mac** to Mission Control, switch desktops (Spaces), go back and forward, control music, launch apps or trigger a keyboard shortcut.
 - **Get smooth scrolling** on your mouse wheel, with the same feel as a trackpad.
 - **Disable mouse acceleration on Mac** and pick a fixed pointer speed, ideal for gaming, design and video editing.
-- **Keep your mouse speed** after locking the screen, waking from sleep or reconnecting Bluetooth. macOS tends to reset it on its own; Mouse Fix Pro re-applies your setting.
+- **Keep your mouse speed** after locking the screen, waking from sleep or reconnecting Bluetooth. macOS tends to reset it on its own; Mouse Mapper Mac re-applies your setting.
 - **Use trackpad gestures with a mouse**: hold a button and drag to open Mission Control, show app windows or switch desktops.
 - **Create per-app profiles**: the same button can do one thing in Safari and another in Photoshop, VS Code or Final Cut Pro.
 
@@ -38,11 +38,11 @@ It's free, open source and written in Swift.
 
 | Item | Current status |
 | --- | --- |
-| Version | [1.0.0](https://github.com/Anglersondev/mouse-mapper-mac/releases/tag/v1.0.0) (build 8), see the [changelog](CHANGELOG.md) |
+| Version | [1.0](https://github.com/Anglersondev/mouse-mapper-mac/releases/tag/v1.0.0), see the [changelog](CHANGELOG.md) |
 | macOS | 13 Ventura or later |
 | Mac hardware | Apple Silicon and Intel universal release |
 | Distribution | ZIP containing the settings app and its background helper; ad-hoc signed |
-| Permissions | Mouse Fix Pro Helper needs access to mouse clicks and HID signals. The app opens the appropriate privacy settings for your macOS version. |
+| Permissions | Mouse Mapper Mac Helper needs access to mouse clicks and HID signals. The app opens the appropriate privacy settings for your macOS version. |
 | Device support | Standard mouse buttons and supported HID reports; check **What the mouse sends** for your device |
 | Build status | [GitHub Actions build](https://github.com/Anglersondev/mouse-mapper-mac/actions/workflows/build.yml) |
 
@@ -50,7 +50,7 @@ It's free, open source and written in Swift.
 
 Many affordable Bluetooth mice, such as the **UGREEN 5-button vertical mouse**, send their side buttons as a **media key or keyboard shortcut** instead of a real mouse button. That's why, in other apps, those buttons only go back and forward and can't be set to Mission Control.
 
-When the mouse exposes that signal through a supported HID interface, Mouse Fix Pro can identify its source, block the original action and run the one you picked. The **What the mouse sends** tab shows the signals the app can observe. Some proprietary buttons use a separate interface or protocol and may not be detectable or remappable in this version.
+When the mouse exposes that signal through a supported HID interface, Mouse Mapper Mac can identify its source, block the original action and run the one you picked. The **What the mouse sends** tab shows the signals the app can observe. Some proprietary buttons use a separate interface or protocol and may not be detectable or remappable in this version.
 
 ## Features
 
@@ -65,11 +65,11 @@ When the mouse exposes that signal through a supported HID interface, Mouse Fix 
 | ⚙️ **General** | Launch at login, optional menu bar and Dock icons, quick on/off switch. |
 | 🌎 **Languages** | English and Portuguese. Follows your Mac's language or pick one in the General tab. |
 
-## Mouse Fix Pro vs Mac Mouse Fix 3
+## Mouse Mapper Mac vs Mac Mouse Fix 3
 
-Both apps improve third-party mice on macOS. This comparison is based on [Mouse Fix Pro's source](Sources/) and the [Mac Mouse Fix project's own documentation](https://github.com/noah-nuebling/mac-mouse-fix); it is a **feature and pricing comparison, not a speed or reliability benchmark**. Check current releases before choosing an app.
+Both apps improve third-party mice on macOS. This comparison is based on [Mouse Mapper Mac's source](Sources/) and the [Mac Mouse Fix project's own documentation](https://github.com/noah-nuebling/mac-mouse-fix); it is a **feature and pricing comparison, not a speed or reliability benchmark**. Check current releases before choosing an app.
 
-| Capability | Mouse Fix Pro 1.0.0 | Mac Mouse Fix 3 |
+| Capability | Mouse Mapper Mac 1.0 | Mac Mouse Fix 3 |
 | --- | --- | --- |
 | Price | Free | 30-day trial, then paid; Mac Mouse Fix 2 remains free |
 | Smooth scrolling and button gestures | Yes | Yes |
@@ -78,27 +78,29 @@ Both apps improve third-party mice on macOS. This comparison is based on [Mouse 
 | Mouse buttons reported as keyboard/media input | Raw HID detection and diagnostics for supported devices; some buttons remain unsupported | Support varies by mouse; this specific path is not documented |
 | Minimum macOS version stated by project | macOS 13 | macOS 11 for the latest version according to its README |
 
-Mac Mouse Fix has a more mature gesture and scrolling experience, and may be the better fit for those priorities. Mouse Fix Pro is useful when you need free per-app button actions, in-app pointer controls, or diagnostics for an unusual side button. **Neither app guarantees that every proprietary mouse button will be recognized.** The projects are independent and unaffiliated.
+Mac Mouse Fix has a more mature gesture and scrolling experience, and may be the better fit for those priorities. Mouse Mapper Mac is useful when you need free per-app button actions, in-app pointer controls, or diagnostics for an unusual side button. **Neither app guarantees that every proprietary mouse button will be recognized.** The projects are independent and unaffiliated.
 
 ## Background design
 
-The **settings window quits completely** when you close it; the **Mouse Fix Pro Helper** stays running to handle mouse input. Its listeners are enabled only when their corresponding features need them:
+The **settings window quits completely** when you close it; the **Mouse Mapper Mac Helper** stays running to handle mouse input. Its listeners are enabled only when their corresponding features need them:
 
 - the button listener only turns on when a mouse button has an action (or while detecting a button or showing diagnostics);
 - the keyboard listener only turns on if a mouse button arrives as a key;
 - the motion listener only turns on while you hold a button that has a drag gesture;
 - outside diagnostics, the helper only receives keyboard and Consumer HID values; movement and wheel reports never reach it;
 - the smooth-scrolling animation only exists while a page is scrolling;
-- pointer settings are applied through macOS HID interfaces rather than a continuous polling loop, and the reconnect watcher only exists while Mouse Fix Pro controls the pointer.
+- pointer settings are applied through macOS HID interfaces rather than a continuous polling loop, and the reconnect watcher only exists while Mouse Mapper Mac controls the pointer.
 
 ## Install
 
-1. Download **MouseFixPro.zip** from the [releases page](https://github.com/Anglersondev/mouse-mapper-mac/releases/latest).
-2. Unzip it and drag **Mouse Fix Pro** into your **Applications** folder.
-3. Open the app. If Gatekeeper blocks it and you have verified where the download came from, Apple documents the **Open Anyway** option under **System Settings › Privacy & Security**. [Apple instructions](https://support.apple.com/en-us/102445).
-4. Click **Open Settings** in Mouse Fix Pro and allow **Mouse Fix Pro Helper**. On macOS 27.0–27.2, use **Privacy & Security › Device Control and Data Access** for both mouse interception and HID input. On versions with separate settings, Accessibility handles clicks and actions, and Input Monitoring handles mouse buttons reported as keys.
+If you have an earlier build named `Mouse Fix Pro.app`, quit it and its helper, then move the app to the Trash. Mouse Mapper Mac reads your existing settings and profiles.
 
-If **Mouse Fix Pro Helper** is missing from the list, click **Show Helper** to locate it in Finder, then add that build with **+** in System Settings. Return to Mouse Fix Pro or click **Restart Helper** to verify access. An ad-hoc-signed update may require approval again.
+1. Download **MouseMapperMac.zip** from the [releases page](https://github.com/Anglersondev/mouse-mapper-mac/releases/latest).
+2. Unzip it and drag **Mouse Mapper Mac** into your **Applications** folder.
+3. Open the app. If Gatekeeper blocks it and you have verified where the download came from, Apple documents the **Open Anyway** option under **System Settings › Privacy & Security**. [Apple instructions](https://support.apple.com/en-us/102445).
+4. Click **Open Settings** in Mouse Mapper Mac and allow **Mouse Mapper Mac Helper**. On macOS 27.0–27.2, use **Privacy & Security › Device Control and Data Access** for both mouse interception and HID input. On versions with separate settings, Accessibility handles clicks and actions, and Input Monitoring handles mouse buttons reported as keys.
+
+If **Mouse Mapper Mac Helper** is missing from the list, click **Show Helper** to locate it in Finder, then add that build with **+** in System Settings. Return to Mouse Mapper Mac or click **Restart Helper** to verify access. An ad-hoc-signed update may require approval again.
 
 Requires **macOS 13 Ventura or later** (Ventura, Sonoma, Sequoia and newer) on a Mac with **Apple Silicon (M1, M2, M3, M4...) or Intel**.
 
@@ -125,7 +127,7 @@ Tip: ad-hoc signing changes with every build, so macOS forgets the permissions. 
 <details>
 <summary><b>How do I remap mouse side buttons on a Mac?</b></summary>
 
-Open Mouse Fix Pro, go to **Buttons**, click **Detect button** and press the side button. Then choose an action for *Click*, *Double click*, *Hold* or *Hold and drag*.
+Open Mouse Mapper Mac, go to **Buttons**, click **Detect button** and press the side button. Then choose an action for *Click*, *Double click*, *Hold* or *Hold and drag*.
 </details>
 
 <details>
@@ -137,13 +139,13 @@ In **Buttons**, pick **Mission Control** for the click of any button. To use it 
 <details>
 <summary><b>How do I turn off mouse acceleration on macOS?</b></summary>
 
-In the **Pointer** tab, turn on *Adjust the pointer with Mouse Fix Pro* and turn off **Mouse acceleration**. The speed becomes linear and you set it with the *Speed* slider.
+In the **Pointer** tab, turn on *Adjust the pointer with Mouse Mapper Mac* and turn off **Mouse acceleration**. The speed becomes linear and you set it with the *Speed* slider.
 </details>
 
 <details>
 <summary><b>Why does my mouse speed change after I lock my Mac?</b></summary>
 
-macOS re-applies default mouse values when the screen is unlocked, the Mac wakes up or a Bluetooth mouse reconnects. Mouse Fix Pro detects these moments and re-applies your setting automatically.
+macOS re-applies default mouse values when the screen is unlocked, the Mac wakes up or a Bluetooth mouse reconnects. Mouse Mapper Mac detects these moments and re-applies your setting automatically.
 </details>
 
 <details>
@@ -155,7 +157,7 @@ Sometimes. Open **What the mouse sends** and press the button. If a correspondin
 <details>
 <summary><b>Why doesn't Detect button find one of my mouse buttons?</b></summary>
 
-First confirm that **Mouse Fix Pro Helper** has the access shown in the app, then reopen it. In **What the mouse sends**, press the problem button and check whether a mouse click, HID key or media signal appears. A signal that only appears as a macOS event, or no signal at all, may be generated by a proprietary interface that this version cannot identify safely. Include the mouse model, USB/Bluetooth connection, macOS version and diagnostic lines in a [bug report](https://github.com/Anglersondev/mouse-mapper-mac/issues); review device names and HID signals in the log before sharing it.
+First confirm that **Mouse Mapper Mac Helper** has the access shown in the app, then reopen it. In **What the mouse sends**, press the problem button and check whether a mouse click, HID key or media signal appears. A signal that only appears as a macOS event, or no signal at all, may be generated by a proprietary interface that this version cannot identify safely. Include the mouse model, USB/Bluetooth connection, macOS version and diagnostic lines in a [bug report](https://github.com/Anglersondev/mouse-mapper-mac/issues); review device names and HID signals in the log before sharing it.
 </details>
 
 <details>
@@ -173,13 +175,13 @@ The settings app exits when you close its window. The helper remains to process 
 <details>
 <summary><b>Is it safe? Why does it need Accessibility access?</b></summary>
 
-macOS requires that permission for any app that reads clicks and sends shortcuts. Mouse Fix Pro has no network access, collects no data, and its code is open in this repository. The helper only accepts commands from the Mouse Fix Pro settings app that contains it, only opens real application bundles, and the diagnostics view hides letters and digits typed without ⌘, ⌃ or ⌥, because they may come from a keyboard that shares the mouse's receiver.
+macOS requires that permission for any app that reads clicks and sends shortcuts. Mouse Mapper Mac has no network access, collects no data, and its code is open in this repository. The helper only accepts commands from the Mouse Mapper Mac settings app that contains it, only opens real application bundles, and the diagnostics view hides letters and digits typed without ⌘, ⌃ or ⌥, because they may come from a keyboard that shares the mouse's receiver.
 </details>
 
 <details>
 <summary><b>How is it different from Mac Mouse Fix?</b></summary>
 
-See the [feature-by-feature comparison](#mouse-fix-pro-vs-mac-mouse-fix-3). Mouse Fix Pro is an independent project inspired by [Mac Mouse Fix](https://github.com/noah-nuebling/mac-mouse-fix) by Noah Nuebling and is not affiliated with it.
+See the [feature-by-feature comparison](#mouse-mapper-mac-vs-mac-mouse-fix-3). Mouse Mapper Mac is an independent project inspired by [Mac Mouse Fix](https://github.com/noah-nuebling/mac-mouse-fix) by Noah Nuebling and is not affiliated with it.
 </details>
 
 <details>
@@ -191,17 +193,17 @@ English and Portuguese. By default the app follows your Mac's language; you can 
 ## How it works
 
 ```
-Mouse Fix Pro.app                      settings window (SwiftUI), quits completely
+Mouse Mapper Mac.app                      settings window (SwiftUI), quits completely
 └── Contents/Library/LoginItems/
-    └── Mouse Fix Pro Helper.app       does the work, no UI, always running
+    └── Mouse Mapper Mac Helper.app       does the work, no UI, always running
 
 Sources/
-├── MouseFixShared/
+├── MouseMapperMacShared/
 │   ├── Config.swift         settings model, tolerant decoding and sanitizing
 │   ├── ConfigFile.swift     atomic reads and writes of config.json, backups
 │   ├── ConfigStore.swift    shared store: throttled saves, sync between the two processes
 │   └── IPC.swift            distributed notifications between the two processes
-├── MouseFixProHelper/
+├── MouseMapperMacHelper/
 │   └── Core/
 │       ├── MouseCore.swift      wires everything; event taps enabled on demand
 │       ├── HIDMonitor.swift     reads raw HID reports from mice on its own thread
@@ -214,11 +216,11 @@ Sources/
 │       ├── ActionRunner.swift   runs actions (synthetic events, Dock)
 │       ├── KeyboardLayout.swift finds ⌘W, ⌘T… on the current keyboard layout
 │       └── EventTap.swift       CGEventTap wrapper
-└── MouseFixPro/         user interface
-Tests/MouseFixProTests/  unit tests (swift test)
+└── MouseMapperMac/         user interface
+Tests/MouseMapperMacTests/  unit tests (swift test)
 ```
 
-The two processes talk through macOS distributed notifications and share `~/Library/Application Support/MouseFixPro/config.json`. When a side button arrives as a key, `HIDMonitor` sees the report coming from the mouse and opens a short window in which the keyboard, media or gesture event generated by macOS is blocked. Real keyboard shortcuts keep working normally.
+The two processes talk through macOS distributed notifications and share a settings file in Application Support. When a side button arrives as a key, `HIDMonitor` sees the report coming from the mouse and opens a short window in which the keyboard, media or gesture event generated by macOS is blocked. Real keyboard shortcuts keep working normally.
 
 Every save is atomic and followed by a notification, so both processes always end up with the file's content. Entries this version can't run are skipped instead of discarding the whole file; if the file can't be read at all, it is copied to `config.backup-<date>.json` next to it and replaced with the defaults.
 
@@ -228,7 +230,7 @@ To inspect a mouse from Terminal without the app: `swift Tools/hidprobe.swift`. 
 
 ## Support the project
 
-Mouse Fix Pro is free and always will be. If it made your mouse better, you can [buy me a coffee ☕](https://pixgg.com/Anglerson).
+Mouse Mapper Mac is free and always will be. If it made your mouse better, you can [buy me a coffee ☕](https://pixgg.com/Anglerson).
 
 ## Author
 

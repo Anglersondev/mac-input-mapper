@@ -12,19 +12,19 @@
 	<key>CFBundleAllowMixedLocalizations</key>
 	<true/>
 	<key>CFBundleExecutable</key>
-	<string>MouseFixPro</string>
+	<string>MouseMapperMac</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.anglersondev.mousefixpro</string>
 	<key>CFBundleName</key>
-	<string>Mouse Fix Pro</string>
+	<string>Mouse Mapper Mac</string>
 	<key>CFBundleDisplayName</key>
-	<string>Mouse Fix Pro</string>
+	<string>Mouse Mapper Mac</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>1.0.0</string>
 	<key>CFBundleVersion</key>
-	<string>8</string>
+	<string>9</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>CFBundleIconFile</key>

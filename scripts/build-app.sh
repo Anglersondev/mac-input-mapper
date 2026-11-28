@@ -1,5 +1,5 @@
 #!/bin/bash
-# Compila e monta "build/Mouse Fix Pro.app", com o Helper dentro.
+# Compila e monta "build/Mouse Mapper Mac.app", com o Helper dentro.
 #
 #   ./scripts/build-app.sh             compila para este Mac
 #   ./scripts/build-app.sh --install   compila, copia para /Applications e abre
@@ -31,14 +31,14 @@ fi
 swift build "${BUILD_FLAGS[@]}"
 BIN="$(swift build "${BUILD_FLAGS[@]}" --show-bin-path)"
 if [[ "${UNIVERSAL:-0}" == "1" ]]; then
-    for executable in MouseFixPro MouseFixProHelper; do
+    for executable in MouseMapperMac MouseMapperMacHelper; do
         lipo "$BIN/$executable" -verify_arch arm64
         lipo "$BIN/$executable" -verify_arch x86_64
     done
 fi
 
-APP="build/Mouse Fix Pro.app"
-HELPER="$APP/Contents/Library/LoginItems/Mouse Fix Pro Helper.app"
+APP="build/Mouse Mapper Mac.app"
+HELPER="$APP/Contents/Library/LoginItems/Mouse Mapper Mac Helper.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$HELPER/Contents/MacOS" "$HELPER/Contents/Resources"
 
@@ -57,14 +57,14 @@ done
 iconutil -c icns "$ICONSET" -o build/AppIcon.icns
 iconutil -c icns "$HELPER_ICONSET" -o build/HelperIcon.icns
 
-cp "$BIN/MouseFixPro" "$APP/Contents/MacOS/MouseFixPro"
+cp "$BIN/MouseMapperMac" "$APP/Contents/MacOS/MouseMapperMac"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-cp "$BIN/MouseFixProHelper" "$HELPER/Contents/MacOS/MouseFixProHelper"
+cp "$BIN/MouseMapperMacHelper" "$HELPER/Contents/MacOS/MouseMapperMacHelper"
 cp Resources/Helper-Info.plist "$HELPER/Contents/Info.plist"
 cp build/HelperIcon.icns "$HELPER/Contents/Resources/AppIcon.icns"
 
-strip -x "$APP/Contents/MacOS/MouseFixPro" "$HELPER/Contents/MacOS/MouseFixProHelper" 2>/dev/null || true
+strip -x "$APP/Contents/MacOS/MouseMapperMac" "$HELPER/Contents/MacOS/MouseMapperMacHelper" 2>/dev/null || true
 
 # Assina de dentro para fora: primeiro o Helper, depois o app.
 SIGN="${SIGN_IDENTITY:--}"
@@ -76,14 +76,17 @@ echo "Pronto: $APP ($(du -sh "$APP" | cut -f1))"
 
 if [[ "${1:-}" == "--install" ]]; then
     # SIGTERM é tratado como "Sair": o Helper devolve o ponteiro aos ajustes do macOS antes.
-    pkill -TERM -x MouseFixProHelper 2>/dev/null || true
-    pkill -TERM -x MouseFixPro 2>/dev/null || true
+    APP_PROCESSES='MouseMapperMac(Helper)?|MouseFixPro(Helper)?'
+    pkill -TERM -x "$APP_PROCESSES" 2>/dev/null || true
     for _ in $(seq 1 50); do
-        pgrep -x MouseFixProHelper >/dev/null || pgrep -x MouseFixPro >/dev/null || break
+        pgrep -x "$APP_PROCESSES" >/dev/null || break
         sleep 0.1
     done
-    rm -rf "/Applications/Mouse Fix Pro.app"
+    rm -rf "/Applications/Mouse Mapper Mac.app"
     cp -R "$APP" /Applications/
-    open "/Applications/Mouse Fix Pro.app"
+    open "/Applications/Mouse Mapper Mac.app"
     echo "Instalado em /Applications."
+    if [[ -d "/Applications/Mouse Fix Pro.app" ]]; then
+        echo "Mova a versão anterior, Mouse Fix Pro.app, para a Lixeira. Seus ajustes e perfis são preservados."
+    fi
 fi

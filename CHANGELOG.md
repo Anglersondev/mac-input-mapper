@@ -4,7 +4,15 @@ O primeiro lançamento neste repositório incorpora as correções preparadas no
 1.3. O [relatório original](docs/AUDITORIA-1.3.md) documenta as causas, as correções e os casos que
 dependem de validação com mouses reais.
 
-## 1.0.0 (build 8) — auditoria de estabilidade, segurança e privacidade
+## 1.0
+
+### Build 9 — Mouse Mapper Mac
+
+- O nome Mouse Mapper Mac aparece no Finder, na janela, nos menus e nos avisos de permissão.
+- O ZIP contém `Mouse Mapper Mac.app` com o `Mouse Mapper Mac Helper.app`.
+- A atualização reaproveita os perfis e ajustes da versão anterior.
+
+### Build 8 — auditoria de estabilidade, segurança e privacidade
 
 ### Configuração e sincronização entre os processos
 - Uma única entrada inválida no `config.json` (ação desconhecida, campo com tipo errado) fazia a
