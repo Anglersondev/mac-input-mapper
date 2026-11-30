@@ -6,6 +6,12 @@ dependem de validação com mouses reais.
 
 ## 1.0
 
+### Build 11 — inicialização do ponteiro
+
+- O Helper reaplica a velocidade e a aceleração salvas enquanto o macOS e o mouse terminam de iniciar.
+- Na primeira abertura após atualizar o app, o início automático já autorizado é registrado para o novo build.
+- A aba Ponteiro mostra o estado de **Abrir ao ligar o Mac** e oferece acesso a **Itens de Início** se o macOS pedir aprovação.
+
 ### Build 9 — Mouse Mapper Mac
 
 - O nome Mouse Mapper Mac aparece no Finder, na janela, nos menus e nos avisos de permissão.

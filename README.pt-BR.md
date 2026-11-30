@@ -81,6 +81,8 @@ Se você tem uma versão chamada `Mouse Fix Pro.app`, feche o app e seu Helper e
 
 Se o **Mouse Mapper Mac Helper** não aparecer na lista, use **Mostrar Helper** para localizá-lo no Finder e adicione essa cópia com **+** nos Ajustes do Sistema. Volte ao Mouse Mapper Mac ou clique em **Reiniciar Helper** para verificar o acesso. Uma atualização com assinatura ad-hoc pode pedir nova autorização.
 
+Abra o app uma vez depois de instalar ou atualizar. Ative **Abrir ao ligar o Mac** em **Ponteiro** ou **Geral** para aplicar os ajustes salvos ao entrar na sua conta. O Helper inicia em segundo plano. Se houver aprovação pendente, use **Abrir Itens de Início** no app.
+
 Requer **macOS 13 Ventura ou mais novo** (Ventura, Sonoma, Sequoia e posteriores), em Mac com **Apple Silicon (M1, M2, M3, M4...) ou Intel**.
 
 ### Compilar a partir do código

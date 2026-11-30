@@ -61,6 +61,54 @@ struct SettingRow<Trailing: View>: View {
     }
 }
 
+struct LoginItemSetting: View {
+    @EnvironmentObject private var core: HelperLink
+    @ViewState private var loginError: String?
+
+    private var detail: String {
+        switch core.loginItemStatus {
+        case .enabled:
+            return L("Ativo. O Helper inicia em segundo plano.", "On. The helper starts in the background.")
+        case .requiresApproval:
+            return L("Aguardando aprovação do macOS.", "Waiting for macOS approval.")
+        case .notFound:
+            return L("O macOS não encontrou o Helper deste app.", "macOS could not find this app’s helper.")
+        default:
+            return L("Inicia o Helper no login com a janela fechada.", "Starts the helper at login with the window closed.")
+        }
+    }
+
+    var body: some View {
+        let title = L("Abrir ao ligar o Mac", "Open at login")
+        Card {
+            SettingRow(title: title, detail: detail, symbol: "sunrise") {
+                Toggle(title, isOn: Binding(get: { core.launchAtLoginRequested }, set: setLaunchAtLogin))
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+            }
+            if core.loginItemStatus == .requiresApproval {
+                Button(L("Abrir Itens de Início", "Open Login Items"), action: core.openLoginItemsSettings)
+                    .buttonStyle(.link)
+            }
+            if let loginError = loginError ?? core.loginItemUpdateError {
+                Label(loginError, systemImage: "exclamationmark.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func setLaunchAtLogin(_ on: Bool) {
+        do {
+            try core.setLaunchAtLogin(on)
+            loginError = nil
+        } catch {
+            loginError = L("Não foi possível alterar o início automático. \(error.localizedDescription)",
+                           "Could not change the login item. \(error.localizedDescription)")
+        }
+    }
+}
+
 struct PermissionBanner: View {
     @EnvironmentObject var core: HelperLink
     var body: some View {

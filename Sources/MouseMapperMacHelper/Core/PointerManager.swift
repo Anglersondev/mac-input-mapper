@@ -3,6 +3,94 @@ import AppKit
 import IOKit
 import IOKit.hid
 
+protocol PointerDriver: AnyObject {
+    func apply(_ settings: PointerSettings) -> String?
+    func watchArrivals(_ onArrival: (() -> Void)?)
+}
+
+/// Reaplica os ajustes enquanto a sessão e os dispositivos terminam de carregar.
+final class PointerManager {
+    private let driver: PointerDriver
+    private let scheduler: Scheduler
+    private var settings = PointerSettings()
+    private var observers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
+    private var reapplications: [ScheduledWork] = []
+    private var loginReapplication: ScheduledWork?
+
+    private(set) var report = ""
+    var onReport: (() -> Void)?
+
+    init(driver: PointerDriver = HIDPointerDriver(), scheduler: Scheduler = MainQueueScheduler()) {
+        self.driver = driver
+        self.scheduler = scheduler
+    }
+
+    deinit { stopObserving() }
+
+    func update(_ new: PointerSettings) {
+        guard new != settings else { return }
+        let wasCustom = settings.custom
+        settings = new
+        if wasCustom && !new.custom { stopObserving() }
+        apply()
+        if new.custom && !wasCustom {
+            startObserving()
+            reapplySoon()
+            // No login, o macOS e os mouses Bluetooth podem restaurar o padrão depois dos avisos.
+            loginReapplication = scheduler.schedule(after: 12) { [weak self] in
+                self?.loginReapplication = nil
+                self?.apply()
+            }
+        }
+    }
+
+    func reapplySoon() {
+        guard settings.custom else { return }
+        reapplications.forEach { $0.cancel() }
+        reapplications = [0.3, 1.5, 4.0].map { delay in
+            scheduler.schedule(after: delay) { [weak self] in self?.apply() }
+        }
+    }
+
+    func restore() {
+        var systemSettings = settings
+        systemSettings.custom = false
+        update(systemSettings)
+    }
+
+    private func apply() {
+        if settings.custom {
+            driver.watchArrivals { [weak self] in self?.reapplySoon() }
+        }
+        guard let summary = driver.apply(settings), summary != report else { return }
+        report = summary
+        onReport?()
+    }
+
+    private func startObserving() {
+        let workspace = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
+            let token = workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.reapplySoon() }
+            observers.append((workspace, token))
+        }
+        let distributed = DistributedNotificationCenter.default()
+        let token = distributed.addObserver(
+            forName: Notification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main
+        ) { [weak self] _ in self?.reapplySoon() }
+        observers.append((distributed, token))
+    }
+
+    private func stopObserving() {
+        reapplications.forEach { $0.cancel() }
+        reapplications.removeAll()
+        loginReapplication?.cancel()
+        loginReapplication = nil
+        driver.watchArrivals(nil)
+        for (center, token) in observers { center.removeObserver(token) }
+        observers.removeAll()
+    }
+}
+
 /// Velocidade e aceleração do ponteiro, aplicadas direto no driver HID.
 ///
 /// Não há event tap de movimento nem timer: o próprio macOS passa a mover o ponteiro com a curva
@@ -20,7 +108,7 @@ import IOKit.hid
 /// Só mouses externos são tocados no caminho 1 (trackpads e dispositivos embutidos ficam de fora).
 /// Cada valor só é gravado se for diferente do atual, e a resolução original de cada mouse é
 /// guardada para ser devolvida ao desligar (antes, todos voltavam para 400 dpi).
-final class PointerManager {
+private final class HIDPointerDriver: PointerDriver {
     private typealias CreateClient = @convention(c) (CFAllocator?) -> UnsafeMutableRawPointer?
     private typealias CopyServices = @convention(c) (UnsafeMutableRawPointer) -> Unmanaged<CFArray>?
     private typealias ConformsTo = @convention(c) (UnsafeRawPointer, UInt32, UInt32) -> UInt8
@@ -28,6 +116,7 @@ final class PointerManager {
     private typealias SetProperty = @convention(c) (UnsafeRawPointer, CFString, CFTypeRef) -> UInt8
     private typealias GetRegistryID = @convention(c) (UnsafeRawPointer) -> Unmanaged<CFTypeRef>?
     private typealias OpenEventStatus = @convention(c) () -> UInt32
+    private typealias CloseEventStatus = @convention(c) (UInt32) -> Void
     private typealias SetCFTypeParameter = @convention(c) (UInt32, CFString, CFTypeRef) -> Int32
 
     private struct API {
@@ -42,6 +131,7 @@ final class PointerManager {
 
     private struct LegacyAPI {
         let open: OpenEventStatus
+        let close: CloseEventStatus
         let set: SetCFTypeParameter
     }
 
@@ -66,72 +156,65 @@ final class PointerManager {
 
     private static let legacy: LegacyAPI? = {
         guard let a = load("NXOpenEventStatus", OpenEventStatus.self),
+              let c = load("NXCloseEventStatus", CloseEventStatus.self),
               let b = load("IOHIDSetCFTypeParameter", SetCFTypeParameter.self)
         else { return nil }
-        return LegacyAPI(open: a, set: b)
+        return LegacyAPI(open: a, close: c, set: b)
     }()
 
     private static let accelerationKeys = ["HIDMouseAcceleration", "HIDPointerAcceleration"] as [CFString]
     private static let resolutionKey = "HIDPointerResolution" as CFString
 
-    private lazy var client: UnsafeMutableRawPointer? = Self.api?.createClient(kCFAllocatorDefault)
-    private lazy var eventStatus: UInt32 = Self.legacy?.open() ?? 0
+    private var client: UnsafeMutableRawPointer?
+    private var eventStatus: UInt32 = 0
     private var touched = false
-    private var settings = PointerSettings()
-    private var observers: [NSObjectProtocol] = []
-    private var reapplications: [ScheduledWork] = []
-    private let scheduler: Scheduler = MainQueueScheduler()
     /// Resolução de cada mouse antes da primeira mudança, pelo ID do registro do IOKit.
     private var originalResolution: [UInt64: Int] = [:]
     private var arrivalPort: IONotificationPortRef?
     private var arrivalIterator: io_iterator_t = 0
+    private var onArrival: (() -> Void)?
 
-    /// Resumo da última aplicação, mostrado na aba Ponteiro.
-    private(set) var report = ""
-    var onReport: (() -> Void)?
+    deinit {
+        watchArrivals(nil)
+        closeConnections()
+    }
 
-    init() {
-        let ws = NSWorkspace.shared.notificationCenter
-        for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
-            observers.append(ws.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.reapplySoon() })
+    private func closeConnections() {
+        if let client {
+            Unmanaged<CFTypeRef>.fromOpaque(client).release()
+            self.client = nil
         }
-        observers.append(DistributedNotificationCenter.default().addObserver(
-            forName: NSNotification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main
-        ) { [weak self] _ in self?.reapplySoon() })
-    }
-
-    func update(_ new: PointerSettings) {
-        guard new != settings else { return }
-        settings = new
-        if !new.custom { cancelReapplications() }
-        watchArrivals(new.custom)
-        apply()
-    }
-
-    /// Mouse conectado ou acordado: o sistema pode demorar um pouco para reaplicar os valores dele,
-    /// então aplicamos de novo logo depois e mais uma vez em seguida.
-    func reapplySoon() {
-        guard settings.custom else { return }
-        cancelReapplications()
-        for delay in [0.3, 1.5, 4.0] {
-            reapplications.append(scheduler.schedule(after: delay) { [weak self] in self?.apply() })
+        if eventStatus != 0 {
+            Self.legacy?.close(eventStatus)
+            eventStatus = 0
         }
     }
 
-    /// Devolve o controle ao macOS (ao sair do app).
-    func restore() {
-        var s = settings
-        s.custom = false
-        update(s)
+    private func copyServices(using api: API) -> CFArray? {
+        // Uma abertura antes de o HID estar pronto não invalida as próximas tentativas.
+        if client == nil { client = api.createClient(kCFAllocatorDefault) }
+        guard let client else { return nil }
+        if let services = api.copyServices(client)?.takeRetainedValue() { return services }
+        Unmanaged<CFTypeRef>.fromOpaque(client).release()
+        self.client = nil
+        return nil
     }
 
-    private func cancelReapplications() {
-        reapplications.forEach { $0.cancel() }
-        reapplications.removeAll(keepingCapacity: true)
+    private func setSystemPointer(acceleration: Int, resolution: Int) -> Bool {
+        guard let legacy = Self.legacy else { return false }
+        if eventStatus == 0 { eventStatus = legacy.open() }
+        guard eventStatus != 0 else { return false }
+        let a = legacy.set(eventStatus, "HIDMouseAcceleration" as CFString, NSNumber(value: acceleration))
+        let r = legacy.set(eventStatus, Self.resolutionKey, NSNumber(value: resolution))
+        if a != KERN_SUCCESS && r != KERN_SUCCESS {
+            legacy.close(eventStatus)
+            eventStatus = 0
+        }
+        return a == KERN_SUCCESS && r == KERN_SUCCESS
     }
 
-    private func apply() {
-        if !settings.custom && !touched { return }
+    func apply(_ settings: PointerSettings) -> String? {
+        guard settings.custom || touched else { return nil }
 
         let custom = settings.custom
         let linear = custom && !settings.acceleration
@@ -144,7 +227,7 @@ final class PointerManager {
         // 1. Por mouse.
         var names: [String] = []
         var serviceOK = true
-        if let api = Self.api, let client, let services = api.copyServices(client)?.takeRetainedValue() {
+        if let api = Self.api, let services = copyServices(using: api) {
             for i in 0 ..< CFArrayGetCount(services) {
                 guard let service = CFArrayGetValueAtIndex(services, i), isExternalMouse(service, api) else { continue }
                 names.append(api.copyProperty(service, kIOHIDProductKey as CFString)
@@ -175,24 +258,18 @@ final class PointerManager {
         }
 
         // 2. Global, para todos os mouses (a aceleração de mouse não mexe no trackpad).
-        var legacyOK = false
-        if let legacy = Self.legacy, eventStatus != 0 {
-            let a = legacy.set(eventStatus, "HIDMouseAcceleration" as CFString, NSNumber(value: accel))
-            // Alguns macOS guardam a resolução por mouse mas só leem a global; mandamos as duas.
-            let globalResolution = linear ? linearResolution : PointerMath.defaultResolution
-            let r = legacy.set(eventStatus, Self.resolutionKey, NSNumber(value: globalResolution))
-            legacyOK = a == KERN_SUCCESS && r == KERN_SUCCESS
-        }
+        // Alguns macOS guardam a resolução por mouse mas só leem a global; mandamos as duas.
+        let globalResolution = linear ? linearResolution : PointerMath.defaultResolution
+        let legacyOK = setSystemPointer(acceleration: accel, resolution: globalResolution)
 
         touched = custom
-        if !custom { originalResolution.removeAll() }
-        let mice = names.isEmpty ? L("nenhum mouse externo encontrado", "no external mouse found") : names.joined(separator: ", ")
-        let summary = "\(mice) · " + L("driver", "driver") + ": \(serviceOK && !names.isEmpty ? "ok" : "–") · "
-            + L("sistema", "system") + ": \(legacyOK ? "ok" : "–")"
-        if report != summary {
-            report = summary
-            onReport?()
+        if !custom {
+            originalResolution.removeAll()
+            closeConnections()
         }
+        let mice = names.isEmpty ? L("nenhum mouse externo encontrado", "no external mouse found") : names.joined(separator: ", ")
+        return "\(mice) · " + L("driver", "driver") + ": \(serviceOK && !names.isEmpty ? "ok" : "–") · "
+            + L("sistema", "system") + ": \(legacyOK ? "ok" : "–")"
     }
 
     // MARK: Mouse novo ou reconectado
@@ -200,8 +277,9 @@ final class PointerManager {
     /// Avisos do IOKit de dispositivo HID conectado, ligados só enquanto o ajuste do ponteiro está
     /// ativo. Não dependem da Monitoração de Entrada (o monitor HID depende) e não custam nada
     /// enquanto nenhum dispositivo aparece.
-    private func watchArrivals(_ on: Bool) {
-        if !on {
+    func watchArrivals(_ onArrival: (() -> Void)?) {
+        self.onArrival = onArrival
+        if onArrival == nil {
             if arrivalIterator != 0 {
                 IOObjectRelease(arrivalIterator)
                 arrivalIterator = 0
@@ -220,11 +298,14 @@ final class PointerManager {
         let ctx = Unmanaged.passUnretained(self).toOpaque()
         var iterator: io_iterator_t = 0
         let result = IOServiceAddMatchingNotification(port, kIOFirstMatchNotification, IOServiceMatching(kIOHIDDeviceKey), { ctx, iterator in
-            PointerManager.drain(iterator)
+            HIDPointerDriver.drain(iterator)
             guard let ctx else { return }
-            Unmanaged<PointerManager>.fromOpaque(ctx).takeUnretainedValue().reapplySoon()
+            Unmanaged<HIDPointerDriver>.fromOpaque(ctx).takeUnretainedValue().onArrival?()
         }, ctx, &iterator)
-        guard result == KERN_SUCCESS else { return }
+        guard result == KERN_SUCCESS else {
+            watchArrivals(nil)
+            return
+        }
         arrivalIterator = iterator
         // Esvaziar o iterador arma o aviso; os dispositivos que já estavam conectados não contam.
         Self.drain(iterator)

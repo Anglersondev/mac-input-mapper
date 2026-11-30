@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         terminationSignal = termination
 
         migrateLoginItem()
+        link.updateRegisteredLoginItem()
         if store.config.enabled || !launchedAtLogin { link.launchHelper() }
 
         // Ao ligar o Mac só o Helper deve rodar, escondido. A janela fica para quando você abrir o app.
@@ -55,8 +56,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Agora quem abre no login é só o Helper, sem janela.
     private func migrateLoginItem() {
         guard SMAppService.mainApp.status == .enabled else { return }
-        try? SMAppService.mainApp.unregister()
-        try? link.setLaunchAtLogin(true)
+        do {
+            try link.setLaunchAtLogin(true)
+            if link.loginItemStatus == .enabled { try SMAppService.mainApp.unregister() }
+        } catch {
+            NSLog("Mouse Mapper Mac could not migrate the old login item: %@", error.localizedDescription)
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -69,7 +74,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
-        if !launchedAtLogin { link.refreshStatus() }
+        guard !launchedAtLogin else { return }
+        link.refreshLoginItemStatus()
+        link.refreshStatus()
     }
 
     func applicationDidResignActive(_ notification: Notification) {

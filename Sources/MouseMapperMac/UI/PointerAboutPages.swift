@@ -16,7 +16,7 @@ struct PointerPage: View {
 
     var body: some View {
         PageHeader(title: L("Ponteiro", "Pointer"),
-                   subtitle: L("Velocidade e aceleração do mouse. O trackpad continua com os ajustes do sistema.", "Mouse speed and acceleration. The trackpad keeps the system settings."))
+                   subtitle: L("Ajuste a velocidade e a aceleração do mouse.", "Adjust mouse speed and acceleration."))
         Card {
             SettingRow(title: L("Ajustar o ponteiro pelo Mouse Mapper Mac", "Adjust the pointer with Mouse Mapper Mac"),
                        detail: L("Desligado, valem os ajustes do macOS.", "When off, macOS settings apply."),
@@ -49,20 +49,14 @@ struct PointerPage: View {
                         .buttonStyle(.link)
                 }
                 if !core.status.pointerReport.isEmpty {
-                    Label(core.status.pointerReport, systemImage: "checkmark.seal")
+                    Label(core.status.pointerReport, systemImage: "info.circle")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }
             }
         }
-        Card {
-            Label(L("Fica do jeito que você deixou", "Stays the way you set it"), systemImage: "lock.rotation")
-                .font(.headline)
-            Text(L("O macOS costuma voltar a velocidade do mouse ao padrão quando a tela é bloqueada, o Mac dorme ou o mouse Bluetooth reconecta. O Mouse Mapper Mac percebe esses momentos e reaplica seu ajuste sozinho, sem ficar rodando nada em segundo plano.", "macOS tends to reset mouse speed when the screen locks, the Mac sleeps or a Bluetooth mouse reconnects. Mouse Mapper Mac notices these moments and re-applies your setting on its own, with nothing extra running in the background."))
-                .font(.callout)
-                .foregroundStyle(.secondary)
-        }
+        LoginItemSetting()
     }
 }
 

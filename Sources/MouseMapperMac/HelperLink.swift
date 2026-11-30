@@ -24,6 +24,8 @@ final class HelperLink: ObservableObject {
     /// O Helper parou com a janela aberta (saiu pelo menu ou caiu). A janela oferece religar.
     @Published private(set) var helperStopped = false
     @Published private(set) var log: [LogLine] = []
+    @Published private(set) var loginItemStatus: SMAppService.Status = .notRegistered
+    @Published private(set) var loginItemUpdateError: String?
 
     var running: Bool { status.running }
     var learning: Bool { status.learning }
@@ -298,18 +300,53 @@ final class HelperLink: ObservableObject {
 
     // MARK: Abrir ao ligar o Mac (registra o Helper, não a janela)
 
-    private var loginItem: SMAppService { .loginItem(identifier: IPC.helperBundleID) }
+    private let loginItem = SMAppService.loginItem(identifier: IPC.helperBundleID)
+    private let registeredBuildKey = "LoginItemRegisteredBuild"
 
-    var launchAtLogin: Bool { loginItem.status == .enabled }
-    /// O macOS pediu aprovação em Ajustes do Sistema › Itens de Início.
-    var launchAtLoginNeedsApproval: Bool { loginItem.status == .requiresApproval }
+    var launchAtLoginRequested: Bool {
+        loginItemStatus == .enabled || loginItemStatus == .requiresApproval
+    }
+
+    func refreshLoginItemStatus() {
+        let actual = loginItem.status
+        if actual != loginItemStatus { loginItemStatus = actual }
+    }
+
+    // O macOS pode manter a versão anterior no registro do Helper quando o pacote é substituído.
+    // Atualiza só o item já autorizado e registra o build para rodar uma vez por atualização.
+    func updateRegisteredLoginItem() {
+        defer { refreshLoginItemStatus() }
+        guard !expectedBuild.isEmpty, loginItem.status == .enabled,
+              UserDefaults.standard.string(forKey: registeredBuildKey) != expectedBuild else { return }
+        do {
+            try loginItem.unregister()
+            try registerLoginItem()
+        } catch {
+            loginItemUpdateError = L("Não foi possível atualizar o início automático. \(error.localizedDescription)",
+                                     "Could not refresh the login item. \(error.localizedDescription)")
+        }
+    }
+
+    private func registerLoginItem() throws {
+        try loginItem.register()
+        UserDefaults.standard.set(expectedBuild, forKey: registeredBuildKey)
+        loginItemUpdateError = nil
+    }
 
     func openLoginItemsSettings() {
         SMAppService.openSystemSettingsLoginItems()
     }
 
     func setLaunchAtLogin(_ on: Bool) throws {
-        if on { try loginItem.register() } else { try loginItem.unregister() }
-        objectWillChange.send()
+        defer { refreshLoginItemStatus() }
+        let actual = loginItem.status
+        guard on != (actual == .enabled || actual == .requiresApproval) else { return }
+        if on {
+            try registerLoginItem()
+        } else {
+            try loginItem.unregister()
+            UserDefaults.standard.removeObject(forKey: registeredBuildKey)
+            loginItemUpdateError = nil
+        }
     }
 }

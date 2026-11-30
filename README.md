@@ -102,6 +102,8 @@ If you have an earlier build named `Mouse Fix Pro.app`, quit it and its helper, 
 
 If **Mouse Mapper Mac Helper** is missing from the list, click **Show Helper** to locate it in Finder, then add that build with **+** in System Settings. Return to Mouse Mapper Mac or click **Restart Helper** to verify access. An ad-hoc-signed update may require approval again.
 
+Open the app once after installing or updating. Turn on **Open at login** in **Pointer** or **General** to apply your saved settings after you sign in. The helper starts in the background. If approval is pending, use **Open Login Items** in the app.
+
 Requires **macOS 13 Ventura or later** (Ventura, Sonoma, Sequoia and newer) on a Mac with **Apple Silicon (M1, M2, M3, M4...) or Intel**.
 
 ### Build from source

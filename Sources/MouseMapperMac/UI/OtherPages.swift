@@ -161,30 +161,12 @@ struct DiagnosticsPage: View {
 struct GeneralPage: View {
     @EnvironmentObject var core: HelperLink
     @EnvironmentObject var store: ConfigStore
-    @ViewState private var loginError: String?
 
     var body: some View {
         PageHeader(title: L("Geral", "General"))
         Card {
             SettingRow(title: L("Ativar Mouse Mapper Mac", "Enable Mouse Mapper Mac"), detail: L("Desligado, o mouse volta a funcionar como antes.", "When off, your mouse works as it did before."), symbol: "power") {
                 Toggle(L("Ativar Mouse Mapper Mac", "Enable Mouse Mapper Mac"), isOn: $store.config.enabled).toggleStyle(.switch).labelsHidden()
-            }
-            Divider()
-            SettingRow(title: L("Abrir ao ligar o Mac", "Open at login"), detail: L("Liga só o Helper, sem abrir esta janela.", "Starts only the Helper, without opening this window."), symbol: "sunrise") {
-                Toggle(L("Abrir ao ligar o Mac", "Open at login"), isOn: Binding(get: { core.launchAtLogin }, set: setLaunchAtLogin))
-                    .toggleStyle(.switch).labelsHidden()
-            }
-            if core.launchAtLoginNeedsApproval || loginError != nil {
-                HStack(alignment: .firstTextBaseline) {
-                    Label(loginError ?? L("O macOS precisa da sua aprovação em Itens de Início.", "macOS needs your approval in Login Items."),
-                          systemImage: "exclamationmark.circle")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button(L("Abrir Itens de Início", "Open Login Items"), action: core.openLoginItemsSettings)
-                        .buttonStyle(.link)
-                        .font(.caption)
-                }
             }
             Divider()
             SettingRow(title: L("Ícone na barra de menus", "Menu bar icon"), detail: L("No topo da tela, ao lado do relógio.", "At the top of the screen, next to the clock."), symbol: "menubar.rectangle") {
@@ -221,6 +203,7 @@ struct GeneralPage: View {
                     .foregroundStyle(.secondary)
             }
         }
+        LoginItemSetting()
         Card {
             SettingRow(title: L("Memória do Helper", "Helper memory"),
                        detail: L("É só isso que fica rodando quando você fecha esta janela. Ela mesma sai da memória por completo.", "This is all that keeps running when you close this window. The window itself leaves memory completely."),
@@ -235,16 +218,6 @@ struct GeneralPage: View {
                 NSApp.terminate(nil)
             }
             .help(L("Fecha o Helper e esta janela. Com “Abrir ao ligar o Mac”, ele volta no próximo login.", "Quits the helper and this window. With “Open at login” on, it comes back at the next login."))
-        }
-    }
-
-    private func setLaunchAtLogin(_ on: Bool) {
-        do {
-            try core.setLaunchAtLogin(on)
-            loginError = nil
-        } catch {
-            NSSound.beep()
-            loginError = L("Não foi possível mudar: \(error.localizedDescription)", "Could not change it: \(error.localizedDescription)")
         }
     }
 }
