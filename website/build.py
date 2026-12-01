@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent
-REPO = "https://github.com/Anglersondev/mouse-mapper-mac"
+REPO = "https://github.com/Anglersondev/mac-input-mapper"
 TITLE = "Mac Input Mapper – Free Mouse & Keyboard Remapper for Mac"
 DESCRIPTION = "Customize mouse buttons, remap keyboard keys, enable smooth scrolling and control mouse acceleration. Free, lightweight and open-source for macOS."
 DONATE = "https://pixgg.com/Anglerson"

@@ -70,7 +70,7 @@ swift test
 
 O resultado fica em `build/Mac Input Mapper.app`. A build local usa assinatura ad-hoc. Para manter a mesma identidade nas atualizações, defina `SIGN_IDENTITY` com o nome do seu certificado. O alvo de testes do SwiftPM usa XCTest.
 
-O motor de mouse vem do [Mouse Mapper Mac](https://github.com/Anglersondev/mouse-mapper-mac). A geometria de organização de janelas foi adaptada do [Rebind](https://github.com/Blinks44/rebind), com sua licença MIT em `REBIND-LICENSE.txt`. O [REA](https://github.com/morluto/rea) foi utilizado para análise estática da estrutura do Logi Options+ durante o desenvolvimento.
+O motor de mouse vem do [Mouse Mapper Mac](https://github.com/Anglersondev/mac-input-mapper/tree/3827497ac287d4b9efab3d2e608b7a089a20d595). A geometria de organização de janelas foi adaptada do [Rebind](https://github.com/Blinks44/rebind), com sua licença MIT em `REBIND-LICENSE.txt`. O [REA](https://github.com/morluto/rea) foi utilizado para análise estática da estrutura do Logi Options+ durante o desenvolvimento.
 
 ## Contribuições e licença
 

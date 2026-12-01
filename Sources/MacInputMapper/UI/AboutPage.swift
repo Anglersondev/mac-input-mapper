@@ -4,7 +4,7 @@ import SwiftUI
 
 struct AboutPage: View {
     private let website = URL(string: "https://anglerson.com.br/")!
-    private let github = URL(string: "https://github.com/Anglersondev/mouse-mapper-mac")!
+    private let github = URL(string: "https://github.com/Anglersondev/mac-input-mapper")!
     private var issues: URL { github.appendingPathComponent("issues") }
     private let donation = URL(string: "https://pixgg.com/Anglerson")!
 

@@ -76,7 +76,7 @@ swift test
 
 The app is written to `build/Mac Input Mapper.app`. Local builds use ad-hoc signing. Set `SIGN_IDENTITY` to your certificate name for a consistent signing identity. The SwiftPM test target uses XCTest.
 
-The mouse engine comes from [Mouse Mapper Mac](https://github.com/Anglersondev/mouse-mapper-mac). Window geometry was adapted from [Rebind](https://github.com/Blinks44/rebind) under the MIT license in `REBIND-LICENSE.txt`. [REA](https://github.com/morluto/rea) was used for static Logi Options+ analysis during development.
+The mouse engine comes from [Mouse Mapper Mac](https://github.com/Anglersondev/mac-input-mapper/tree/3827497ac287d4b9efab3d2e608b7a089a20d595). Window geometry was adapted from [Rebind](https://github.com/Blinks44/rebind) under the MIT license in `REBIND-LICENSE.txt`. [REA](https://github.com/morluto/rea) was used for static Logi Options+ analysis during development.
 
 ## Contributing and license
 
