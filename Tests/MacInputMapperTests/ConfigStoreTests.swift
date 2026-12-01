@@ -203,6 +203,18 @@ final class ConfigStoreTests: XCTestCase {
         XCTAssertEqual(helper.action(.button(4), .click, profile: name), .forward)
     }
 
+    func testReferenceDPIAndPointerSpeedMergeAcrossWriters() throws {
+        try ConfigFile.write(Config(), to: url)
+        let app = ConfigStore(url: url, saveDelay: 60)
+        let helper = ConfigStore(url: url)
+        app.config.pointer.referenceDPI = 1600
+        helper.config.pointer.speed = 0.75
+        app.flush()
+        helper.reload()
+        XCTAssertEqual(helper.config.pointer.referenceDPI, 1600)
+        XCTAssertEqual(helper.config.pointer.speed, 0.75)
+    }
+
     func testBadFileIsNeverOverwrittenWhenBackupFails() throws {
         let original = Data("not json".utf8)
         try original.write(to: url)

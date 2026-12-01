@@ -1,4 +1,5 @@
 import Foundation
+import MacInputMapperShared
 
 /// As contas do ponteiro, separadas do driver para serem testadas.
 ///
@@ -13,7 +14,7 @@ enum PointerMath {
 
     /// 0.25× a 4×, com 1× no meio (velocidade 0.5).
     static func multiplier(forSpeed speed: Double) -> Double {
-        pow(4, min(1, max(0, speed)) * 2 - 1)
+        PointerSettings.multiplier(forSpeed: speed)
     }
 
     /// Sem aceleração, a velocidade vem da resolução: resolução menor = ponteiro mais rápido.

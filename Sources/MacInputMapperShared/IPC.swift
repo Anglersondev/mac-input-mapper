@@ -21,7 +21,7 @@ public enum IPC {
 
     public enum Command: String {
         case status, learnStart, learnKeyboard, learnStop, diagnosticsOn, diagnosticsOff
-        case requestAccessibility, requestInputMonitoring, openDeviceControl, quit
+        case requestAccessibility, requestInputMonitoring, openDeviceControl, reapplyPointer, quit
     }
 
     /// Estado do Helper, enviado em resposta a `Command.status` e quando algo muda.

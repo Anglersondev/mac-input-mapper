@@ -115,9 +115,8 @@ final class PointerManager {
 
 /// Velocidade e aceleração do ponteiro, aplicadas direto no driver HID.
 ///
-/// Não há event tap de movimento nem timer: o próprio macOS passa a mover o ponteiro com a curva
-/// nova, então o custo em CPU é zero. O porém é que o sistema reaplica os valores dele quando o
-/// mouse reconecta, o Mac acorda ou a tela é desbloqueada; por isso reaplicamos nesses momentos.
+/// Applies pointer properties through the driver. Recovery uses bounded retries after login,
+/// wake and device arrival.
 ///
 /// Dois caminhos, porque cada versão do macOS respeita um deles:
 /// 1. por mouse, via IOHIDEventSystemClient (o mesmo que o `hidutil` usa);
@@ -243,10 +242,11 @@ private final class HIDPointerDriver: PointerDriver {
                     let number = NSNumber(value: accel)
                     applied = Self.accelerationKeys.map { IOHIDServiceClientSetProperty(service, $0, number) }.contains(true)
                 }
+                let accelerationConfirmed = Self.accelerationKeys.contains { intProperty(service, $0) == accel }
                 if current != resolution {
                     applied = IOHIDServiceClientSetProperty(service, Self.resolutionKey, NSNumber(value: resolution)) && applied
                 }
-                if !applied || intProperty(service, Self.resolutionKey) != resolution { serviceOK = false }
+                if !applied || !accelerationConfirmed || intProperty(service, Self.resolutionKey) != resolution { serviceOK = false }
             }
         } else {
             serviceOK = false

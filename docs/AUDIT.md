@@ -22,6 +22,14 @@ Authenticated XPC on macOS 13 was evaluated. A named XPC service would require a
 
 ## Runtime and resource evidence
 
+### Pointer sensitivity update, build 9
+
+The old and current pointer math use the same 0.25× to 4× scale. The running app was paused during the comparison, with custom pointer controls and acceleration-off saved. Pausing suspends the pointer override. A new message on the Pointer page makes this state visible.
+
+On the connected UGREEN BLE Mouse, the service client exposes acceleration properties but does not return pointer resolution. This selects the existing global compatibility path in both versions. No change to the acceleration curve was introduced for this update. Per-device success now requires acceleration readback as well as resolution readback.
+
+Equivalent-DPI selection uses an explicit reference entered by the user. Presets and custom targets map to the existing speed scale. The Bluetooth HID descriptor exposes no Feature report for sensor DPI control. Sensor DPI remains a device-specific capability. Conversion, boundaries, older configuration decoding, persistence and concurrent writer checks were added. The local assertions adapter completed 154 checks with zero failures. Universal compilation and extracted package signature verification passed. Native UI checks confirmed reference entry, range feedback and the paused-state message. Full physical tracking and logout/login testing remain open.
+
 - Mac16,8, Apple silicon, macOS 15.8.3 (24H241), Swift 6.1.2. Local build has arm64 and x86_64 slices. The current host ran arm64.
 - The installed Pulso and candidate were not run together during the runtime check. Both map to the existing Pulso app and Helper bundle IDs and configuration folder. Existing settings remained byte-for-byte identical during the smoke test. The old helper was stopped temporarily for observation.
 - Six consecutive paused samples with settings open, no input sent and no Accessibility approval for this candidate showed 15,040 KiB RSS, or **14.7 MiB**, and **0.0%** CPU as displayed by `ps`. This is a snapshot of an idle helper, with rounding. It cannot establish input latency, energy use, active CPU use or leaks.

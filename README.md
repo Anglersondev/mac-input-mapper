@@ -61,6 +61,8 @@ Screenshot actions send the native macOS screenshot shortcut. The system's scree
 
 ## Smooth scrolling and mouse acceleration
 
+Build 9 of version 1.0 adds equivalent-DPI presets and a custom value in **Pointer**. Enter the hardware DPI selected on your mouse, turn off acceleration and choose a target sensitivity. The software scale ranges from one quarter to four times the reference. The selected hardware DPI is supplied by you. A paused-state message explains when pointer adjustments are suspended, and **Reapply settings** retries the current driver settings.
+
 In **Scrolling**, adjust the wheel's speed, direction and smooth-scrolling behavior. In **Pointer**, configure pointer speed and acceleration. Linear tracking is available when the mouse driver supports the required controls.
 
 The Helper reapplies saved pointer settings during startup, when the session resumes and when a mouse reconnects. In **General**, enable **Open at login** so this happens without opening settings. Pointer speed after logout and login remains a hardware validation item for this candidate.

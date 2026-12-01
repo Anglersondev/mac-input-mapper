@@ -292,6 +292,10 @@ final class HelperLink: ObservableObject {
 
     func clearLog() { log.removeAll() }
 
+    func reapplyPointer() {
+        channel.send(.reapplyPointer)
+    }
+
     func openPermissionSettings(_ command: IPC.Command) {
         permissionVisit = true
         channel.send(command)

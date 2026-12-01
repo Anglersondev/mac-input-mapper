@@ -61,6 +61,8 @@ As ações enviam o atalho nativo de captura do macOS. As opções do sistema de
 
 ## Rolagem suave e aceleração do mouse
 
+A build 9 da versão 1.0 acrescenta predefinições e um valor personalizado de DPI equivalente em **Ponteiro**. Informe o DPI físico escolhido no mouse, desative a aceleração e selecione a sensibilidade desejada. A escala por software vai de um quarto a quatro vezes a referência informada. Um aviso identifica quando o app está pausado, e **Reaplicar ajustes** tenta aplicar novamente os valores atuais ao driver.
+
 Em **Rolagem**, ajuste a velocidade, a direção e a suavização da rodinha. Em **Ponteiro**, configure a velocidade e a aceleração. O rastreamento linear depende de o driver aceitar os controles necessários.
 
 O Helper reaplica os ajustes salvos durante sua inicialização, ao retomar a sessão e ao reconectar o mouse. Ative **Geral › Abrir ao ligar o Mac** para iniciar sem abrir os ajustes. A velocidade após sair e entrar na sessão continua sendo um item de validação física desta candidata.

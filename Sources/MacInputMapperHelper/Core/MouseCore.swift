@@ -257,6 +257,10 @@ final class MouseCore {
             Permissions.requestInputMonitoring()
         case .openDeviceControl:
             Permissions.openDeviceControl()
+        case .reapplyPointer:
+            store.reload()
+            pointer.sessionDidResume()
+            postStatus()
         case .quit:
             NSApp.terminate(nil)
         }

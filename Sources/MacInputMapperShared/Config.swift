@@ -57,12 +57,33 @@ public struct ScrollSettings: Codable, Hashable {
 }
 
 public struct PointerSettings: Codable, Hashable {
+    public static let referenceDPIRange = 50 ... 50_000
     /// Desligado, o Mac Input Mapper não mexe no ponteiro e vale o que está nos Ajustes do Sistema.
     public var custom = false
     public var acceleration = true
     /// 0...1, com 0.5 no meio. Com aceleração vira a "velocidade de rastreamento" do macOS;
     /// sem aceleração vira um multiplicador fixo de 0.25× a 4×.
     public var speed = 0.5
+    /// DPI selected on the mouse, supplied by the user to label software sensitivity.
+    public var referenceDPI: Int?
+
+    public static func multiplier(forSpeed speed: Double) -> Double {
+        let position = speed.isFinite ? min(1, max(0, speed)) : 0.5
+        return pow(4, position * 2 - 1)
+    }
+
+    public var equivalentDPI: Int? {
+        guard !acceleration, let referenceDPI, Self.referenceDPIRange.contains(referenceDPI) else { return nil }
+        return Int((Double(referenceDPI) * Self.multiplier(forSpeed: speed)).rounded())
+    }
+
+    public mutating func setEquivalentDPI(_ dpi: Int) -> Bool {
+        guard !acceleration, let referenceDPI, Self.referenceDPIRange.contains(referenceDPI) else { return false }
+        let multiplier = Double(dpi) / Double(referenceDPI)
+        guard (0.25 ... 4).contains(multiplier) else { return false }
+        speed = (log(multiplier) / log(4) + 1) / 2
+        return true
+    }
 
     public init() {}
 
@@ -71,6 +92,9 @@ public struct PointerSettings: Codable, Hashable {
         custom = (try? c.decodeIfPresent(Bool.self, forKey: .custom)) ?? custom
         acceleration = (try? c.decodeIfPresent(Bool.self, forKey: .acceleration)) ?? acceleration
         speed = clamp((try? c.decodeIfPresent(Double.self, forKey: .speed)) ?? speed, 0 ... 1, fallback: 0.5)
+        if let dpi = try? c.decodeIfPresent(Int.self, forKey: .referenceDPI), Self.referenceDPIRange.contains(dpi) {
+            referenceDPI = dpi
+        }
     }
 }
 
@@ -118,6 +142,9 @@ public struct Config: Codable, Equatable {
         if !Self.languages.contains(c.language) { c.language = Self.defaultLanguage }
         c.scroll.speed = clamp(c.scroll.speed, ScrollSettings.speedRange, fallback: 1)
         c.pointer.speed = clamp(c.pointer.speed, 0 ... 1, fallback: 0.5)
+        if let dpi = c.pointer.referenceDPI, !PointerSettings.referenceDPIRange.contains(dpi) {
+            c.pointer.referenceDPI = nil
+        }
         c.mappings = Self.clean(c.mappings)
 
         var seenProfiles = Set<String>()

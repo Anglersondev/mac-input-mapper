@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.0 — Pointer sensitivity update
+
+- Add equivalent-DPI presets and custom values based on an explicit mouse DPI reference.
+- Keep the pointer speed scale synchronized with DPI selection and preserve older configurations.
+- Show paused pointer controls clearly and add a manual reapply action.
+- Verify the acceleration readback before reporting successful per-device application.
+- Add regression checks for DPI conversion, invalid values, persistence and concurrent edits.
+
+## 1.0.0 — Atualização de sensibilidade
+
+Predefinições e valor personalizado de DPI equivalente, referência informada pelo usuário, aviso de ponteiro pausado, reaplicação manual e confirmação da aceleração no driver. A escala de velocidade continua de 0,25× a 4×.
+
 ## 1.0.0-rc.1 — Release candidate
 
 - Rename the application and helper to Mac Input Mapper. Keep established bundle identifiers and the Pulso configuration directory to preserve settings.
