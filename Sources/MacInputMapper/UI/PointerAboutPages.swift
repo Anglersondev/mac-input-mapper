@@ -3,74 +3,110 @@ import MacInputMapperShared
 import SwiftUI
 
 struct PointerPage: View {
-    @EnvironmentObject var core: HelperLink
-    @EnvironmentObject var store: ConfigStore
+    @EnvironmentObject private var core: HelperLink
+    @EnvironmentObject private var store: ConfigStore
+    @State private var devices: [DetectedDevice] = []
+
+    private var multiplier: Double {
+        PointerSettings.multiplier(forSpeed: store.config.pointer.speed)
+    }
 
     private var speedLabel: String {
-        let s = store.config.pointer.speed
-        if store.config.pointer.acceleration {
-            return String(format: "%.0f%%", s * 100)
-        }
-        return String(format: "%.2g×", PointerSettings.multiplier(forSpeed: s))
+        store.config.pointer.acceleration
+            ? String(format: "%.0f%%", store.config.pointer.speed * 100)
+            : String(format: "%.2g×", multiplier)
+    }
+
+    private var confirmed: Bool {
+        guard store.config.enabled, store.config.pointer.custom,
+              let applied = core.status.pointerAppliedMultiplier else { return false }
+        return abs(applied - multiplier) < 0.0001
     }
 
     var body: some View {
         PageHeader(title: L("Ponteiro", "Pointer"),
-                   subtitle: L("Ajuste a velocidade e a aceleração do mouse.", "Adjust mouse speed and acceleration."))
+                   subtitle: L("Escolha a sensibilidade e como o mouse responde ao movimento.", "Choose your sensitivity and how your mouse responds."))
+        DeviceSummary(devices: devices, symbol: "computermouse")
+            .onAppear { devices = DetectedDevice.read(usage: 2) }
         if !store.config.enabled {
-            HStack {
-                Label(L("App pausado. Os ajustes do ponteiro estão suspensos.", "App paused. Pointer adjustments are suspended."),
+            HStack(spacing: 12) {
+                Label(L("Ative o app para aplicar os ajustes abaixo.", "Enable the app to apply the settings below."),
                       systemImage: "pause.circle")
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button(L("Ativar", "Enable")) { store.config.enabled = true }
+                    .buttonStyle(.borderedProminent)
             }
             .font(.callout)
         }
         Card {
-            SettingRow(title: L("Ajustar o ponteiro pelo Mac Input Mapper", "Adjust the pointer with Mac Input Mapper"),
-                       detail: L("Desligado, valem os ajustes do macOS.", "When off, macOS settings apply."),
+            SettingRow(title: L("Personalizar o ponteiro", "Customize pointer"),
+                       detail: L("Aplique sua velocidade e aceleração ao mouse.", "Apply your speed and acceleration settings to the mouse."),
                        symbol: "slider.horizontal.3") {
-                Toggle(L("Ajustar o ponteiro pelo Mac Input Mapper", "Adjust the pointer with Mac Input Mapper"), isOn: $store.config.pointer.custom).toggleStyle(.switch).labelsHidden()
+                Toggle(L("Personalizar o ponteiro", "Customize pointer"), isOn: $store.config.pointer.custom)
+                    .toggleStyle(.switch).labelsHidden()
             }
             if store.config.pointer.custom {
                 Divider()
-                SettingRow(title: L("Aceleração do mouse", "Mouse acceleration"),
+                SettingRow(title: L("Aceleração", "Acceleration"),
                            detail: store.config.pointer.acceleration
-                               ? L("Mexer rápido leva o ponteiro mais longe (padrão do macOS).", "Moving fast takes the pointer further (macOS default).")
-                               : L("Desligada: o ponteiro anda sempre a mesma distância para o mesmo movimento, como em jogos e design.", "Off: the pointer always moves the same distance for the same motion, as in games and design."),
+                               ? L("Movimentos rápidos percorrem mais distância.", "Faster movement travels farther.")
+                               : L("Sensibilidade constante para movimentos lentos e rápidos.", "Consistent sensitivity for slow and fast movement."),
                            symbol: "gauge.with.dots.needle.67percent") {
-                    Toggle(L("Aceleração do mouse", "Mouse acceleration"), isOn: $store.config.pointer.acceleration).toggleStyle(.switch).labelsHidden()
+                    Toggle(L("Aceleração do mouse", "Mouse acceleration"), isOn: $store.config.pointer.acceleration)
+                        .toggleStyle(.switch).labelsHidden()
                 }
                 Divider()
-                SettingRow(title: L("Velocidade", "Speed"), detail: speedLabel, symbol: "speedometer") {
-                    HStack {
-                        Image(systemName: "tortoise").foregroundStyle(.secondary).accessibilityHidden(true)
-                        Slider(value: $store.config.pointer.speed, in: 0 ... 1)
-                            .frame(width: 200)
-                            .accessibilityLabel(Text(L("Velocidade do ponteiro", "Pointer speed")))
-                            .accessibilityValue(Text(speedLabel))
-                        Image(systemName: "hare").foregroundStyle(.secondary).accessibilityHidden(true)
-                    }
-                }
                 HStack {
-                    Button(L("Reaplicar ajustes", "Reapply settings")) {
-                        store.flush()
-                        core.reapplyPointer()
-                    }
-                    .disabled(!store.config.enabled)
+                    Text(L("Velocidade", "Speed")).fontWeight(.medium)
                     Spacer()
-                    Button(L("Voltar ao meio", "Reset to middle")) { store.config.pointer.speed = 0.5 }
-                        .buttonStyle(.link)
+                    Text(speedLabel).monospacedDigit().foregroundStyle(.secondary)
                 }
-                Divider()
-                PointerDPISettings()
-                if !core.status.pointerReport.isEmpty {
-                    Label(core.status.pointerReport, systemImage: "info.circle")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
+                HStack(spacing: 12) {
+                    Image(systemName: "tortoise").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Slider(value: $store.config.pointer.speed, in: 0 ... 1)
+                        .accessibilityLabel(Text(L("Velocidade do ponteiro", "Pointer speed")))
+                        .accessibilityValue(Text(speedLabel))
+                    Image(systemName: "hare").foregroundStyle(.secondary).accessibilityHidden(true)
                 }
+                if !store.config.pointer.acceleration {
+                    HStack(spacing: 8) {
+                        ForEach([0.0, 0.25, 0.5, 0.75, 1.0], id: \.self) { speed in
+                            Button(String(format: "%.2g×", PointerSettings.multiplier(forSpeed: speed))) {
+                                store.config.pointer.speed = speed
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(abs(speed - store.config.pointer.speed) < 0.001 ? pulsoAccent : Color.secondary)
+                        }
+                        Spacer()
+                    }
+                }
+            }
+        }
+        if store.config.pointer.custom {
+            PointerDPISettings()
+            HStack(spacing: 9) {
+                Image(systemName: confirmed ? "checkmark.circle.fill" : "info.circle")
+                    .foregroundStyle(confirmed ? Color.green : Color.secondary)
+                Text(confirmed
+                     ? L("Aplicado ao mouse · \(speedLabel)", "Applied to mouse · \(speedLabel)")
+                     : (!store.config.enabled ? L("Ajustes salvos. App pausado.", "Settings saved. App paused.")
+                        : L("Confira a aplicação dos ajustes em Detalhes.", "Check settings application in Details.")))
+                    .font(.callout)
+                Spacer()
+                Button(L("Reaplicar", "Reapply")) {
+                    store.flush()
+                    core.reapplyPointer()
+                }
+                .disabled(!store.config.enabled || !core.connected)
+            }
+            if !core.status.pointerReport.isEmpty {
+                DisclosureGroup(L("Detalhes do driver", "Driver details")) {
+                    Text(core.status.pointerReport)
+                        .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .font(.callout)
             }
         }
         LoginItemSetting()
@@ -78,59 +114,80 @@ struct PointerPage: View {
 }
 
 private struct PointerDPISettings: View {
+    @EnvironmentObject private var core: HelperLink
     @EnvironmentObject private var store: ConfigStore
-    @ViewState private var reference = ""
-    @ViewState private var target = ""
-    @ViewState private var error: String?
-    private let presets = [400, 800, 1200, 1600, 2400, 3200, 6400]
+    @State private var reference = ""
+    @State private var target = ""
+    @State private var error: String?
+    @State private var showReference = false
+    private let presets = [800, 1200, 1600, 2400, 3200, 6400]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SettingRow(title: L("DPI do mouse", "Mouse DPI"),
-                       detail: L("Informe o DPI escolhido no botão ou no software do mouse.", "Enter the DPI selected using your mouse button or its software."),
-                       symbol: "computermouse") {
-                TextField(L("Ex. 1600", "e.g. 1600"), text: $reference)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 85)
-                    .accessibilityLabel(Text(L("DPI de referência do mouse", "Mouse reference DPI")))
-                    .help(L("Deixe vazio e clique em Definir para remover a referência.", "Leave empty and click Set to remove the reference."))
-                    .onSubmit(saveReference)
-                Button(L("Definir", "Set"), action: saveReference)
+        Card {
+            HStack {
+                Text(L("Sensibilidade em DPI", "DPI sensitivity")).font(.headline)
+                Spacer()
+                if let dpi = store.config.pointer.equivalentDPI {
+                    Text("\(dpi)").font(.headline.monospacedDigit()).foregroundStyle(pulsoAccent)
+                }
             }
+            Text(L("DPI equivalente ajusta a velocidade pelo macOS.", "Equivalent DPI adjusts pointer speed through macOS."))
+                .font(.callout).foregroundStyle(.secondary)
             if store.config.pointer.acceleration {
-                Text(L("Desative a aceleração para escolher a sensibilidade em DPI equivalente.",
-                       "Turn off acceleration to choose sensitivity in equivalent DPI."))
-                    .font(.caption).foregroundStyle(.secondary)
+                Button(L("Usar sensibilidade constante", "Use consistent sensitivity")) {
+                    store.config.pointer.acceleration = false
+                }
+                .help(L("Desativa a aceleração para escolher um DPI equivalente.", "Turns off acceleration to choose equivalent DPI."))
             } else if let referenceDPI = store.config.pointer.referenceDPI {
-                SettingRow(title: L("DPI equivalente", "Equivalent DPI"),
-                           detail: L("Sensibilidade por software de \(max(1, Int(ceil(Double(referenceDPI) / 4)))) a \(referenceDPI * 4).",
-                                     "Software sensitivity from \(max(1, Int(ceil(Double(referenceDPI) / 4)))) to \(referenceDPI * 4)."),
-                           symbol: "scope") {
-                    Menu(L("Predefinições", "Presets")) {
-                        ForEach(presets, id: \.self) { dpi in
-                            Button("\(dpi)") { apply(dpi) }
-                                .disabled(Double(dpi) < Double(referenceDPI) / 4 || dpi > referenceDPI * 4)
-                        }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 74))], spacing: 8) {
+                    ForEach(presets, id: \.self) { dpi in
+                        Button("\(dpi)") { apply(dpi) }
+                            .buttonStyle(.bordered)
+                            .frame(maxWidth: .infinity)
+                            .tint(dpi == store.config.pointer.equivalentDPI ? pulsoAccent : Color.secondary)
+                            .disabled(Double(dpi) < Double(referenceDPI) / 4 || dpi > referenceDPI * 4)
                     }
-                    .fixedSize()
+                }
+                HStack(spacing: 10) {
+                    Text(L("Personalizado", "Custom"))
+                    Spacer()
                     TextField(L("DPI equivalente", "Equivalent DPI"), text: $target)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 85)
+                        .textFieldStyle(.roundedBorder).frame(width: 100)
                         .accessibilityLabel(Text(L("DPI equivalente desejado", "Desired equivalent DPI")))
                         .onSubmit(saveTarget)
                     Button(L("Aplicar", "Apply"), action: saveTarget)
+                        .buttonStyle(.borderedProminent)
                 }
-                Text(L("O ajuste multiplica a velocidade no macOS. Mantenha o DPI físico informado como referência.",
-                       "This scales pointer speed in macOS. Keep your mouse at the reference hardware DPI."))
+                Text(L("Intervalo de \(max(1, Int(ceil(Double(referenceDPI) / 4)))) a \(referenceDPI * 4) · referência de \(referenceDPI) DPI.",
+                       "Range \(max(1, Int(ceil(Double(referenceDPI) / 4))))–\(referenceDPI * 4) · reference \(referenceDPI) DPI."))
                     .font(.caption).foregroundStyle(.secondary)
             }
+            Divider()
+            DisclosureGroup(L("DPI físico de referência", "Mouse hardware DPI reference"), isExpanded: $showReference) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(L("Informe o DPI selecionado no botão do mouse. Depois escolha a sensibilidade nos botões acima. Alterar esta referência mantém a velocidade atual.",
+                           "Enter the DPI selected using your mouse button. Then choose sensitivity using the buttons above. Editing this reference keeps your current speed."))
+                        .font(.callout).foregroundStyle(.secondary)
+                    HStack {
+                        TextField(L("Ex. 1600", "e.g. 1600"), text: $reference)
+                            .textFieldStyle(.roundedBorder).frame(width: 100)
+                            .accessibilityLabel(Text(L("DPI de referência do mouse", "Mouse reference DPI")))
+                            .onSubmit(saveReference)
+                        Button(L("Salvar referência", "Save reference"), action: saveReference)
+                        Spacer()
+                    }
+                }
+                .padding(.top, 8)
+            }
+            .font(.callout)
             if let error {
                 Label(error, systemImage: "exclamationmark.circle")
-                    .font(.caption).foregroundStyle(.red)
+                    .font(.callout).foregroundStyle(.red)
             }
         }
         .onAppear {
             reference = store.config.pointer.referenceDPI.map(String.init) ?? ""
+            showReference = store.config.pointer.referenceDPI == nil
             refreshTarget()
         }
         .onChange(of: store.config.pointer.referenceDPI) { dpi in
@@ -149,15 +206,16 @@ private struct PointerDPISettings: View {
             error = nil
             return
         }
-        guard let dpi = Int(value),
-              PointerSettings.referenceDPIRange.contains(dpi) else {
+        guard let dpi = Int(value), PointerSettings.referenceDPIRange.contains(dpi) else {
             error = L("Informe um DPI entre 50 e 50000.", "Enter a DPI between 50 and 50000.")
             return
         }
         store.config.pointer.referenceDPI = dpi
+        store.flush()
         reference = String(dpi)
         refreshTarget()
         error = nil
+        showReference = false
     }
 
     private func saveTarget() {
@@ -175,6 +233,8 @@ private struct PointerDPISettings: View {
             return
         }
         store.config.pointer = settings
+        store.flush()
+        core.reapplyPointer()
         refreshTarget()
         error = nil
     }

@@ -5,12 +5,14 @@ import IOKit.hid
 import IOKit.hidsystem
 
 protocol PointerDriver: AnyObject {
+    var applied: Bool? { get }
     func apply(_ settings: PointerSettings) -> String?
     func watchArrivals(_ onArrival: (() -> Void)?)
     func refreshConnection()
 }
 
 extension PointerDriver {
+    var applied: Bool? { nil }
     func refreshConnection() {}
 }
 
@@ -24,6 +26,7 @@ final class PointerManager {
     private var sessionReapplications: [ScheduledWork] = []
 
     private(set) var report = ""
+    private(set) var appliedMultiplier: Double?
     var onReport: (() -> Void)?
 
     init(driver: PointerDriver = HIDPointerDriver(), scheduler: Scheduler = MainQueueScheduler()) {
@@ -84,8 +87,14 @@ final class PointerManager {
         if settings.custom {
             driver.watchArrivals { [weak self] in self?.reapplySoon() }
         }
-        guard let summary = driver.apply(settings), summary != report else { return }
-        report = summary
+        let summary = driver.apply(settings)
+        let multiplier = settings.custom && !settings.acceleration && driver.applied == true
+            ? PointerMath.multiplier(forSpeed: settings.speed) : nil
+        guard summary != nil || multiplier != appliedMultiplier else { return }
+        let changed = summary != report || multiplier != appliedMultiplier
+        if let summary { report = summary }
+        appliedMultiplier = multiplier
+        guard changed else { return }
         onReport?()
     }
 
@@ -130,6 +139,7 @@ final class PointerManager {
 /// Cada valor só é gravado se for diferente do atual, e a resolução original de cada mouse é
 /// guardada para ser devolvida ao desligar (antes, todos voltavam para 400 dpi).
 private final class HIDPointerDriver: PointerDriver {
+    private(set) var applied: Bool?
     private typealias OpenEventStatus = @convention(c) () -> UInt32
     private typealias CloseEventStatus = @convention(c) (UInt32) -> Void
     private typealias SetCFTypeParameter = @convention(c) (UInt32, CFString, CFTypeRef) -> Int32
@@ -201,7 +211,14 @@ private final class HIDPointerDriver: PointerDriver {
             legacy.close(eventStatus)
             eventStatus = 0
         }
-        return a == KERN_SUCCESS && r == KERN_SUCCESS
+        guard a == KERN_SUCCESS && r == KERN_SUCCESS else { return false }
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOHIDSystem"))
+        guard service != 0 else { return false }
+        defer { IOObjectRelease(service) }
+        let parameters = IORegistryEntryCreateCFProperty(service, "HIDParameters" as CFString, kCFAllocatorDefault, 0)?
+            .takeRetainedValue() as? [String: Any]
+        return (parameters?["HIDMouseAcceleration"] as? NSNumber)?.intValue == acceleration
+            && (parameters?["HIDPointerResolution"] as? NSNumber)?.intValue == resolution
     }
 
     func apply(_ settings: PointerSettings) -> String? {
@@ -266,6 +283,7 @@ private final class HIDPointerDriver: PointerDriver {
             closeConnections()
         }
         let mice = names.isEmpty ? L("nenhum mouse externo encontrado", "no external mouse found") : names.joined(separator: ", ")
+        applied = custom ? ((!names.isEmpty && serviceOK) || legacyOK) : nil
         return "\(mice) · " + L("driver", "driver") + ": \(serviceOK && !names.isEmpty ? "ok" : "–") · "
             + L("sistema", "system") + ": \(legacyOK ? "ok" : "–")"
     }

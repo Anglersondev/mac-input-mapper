@@ -1,12 +1,11 @@
 import MacInputMapperShared
 import SwiftUI
 
-struct PhysicalKeyPicker: View {
+struct PhysicalKeyboard: View {
     let mapped: [Trigger]
     let select: (Trigger) -> Void
-    let cancel: () -> Void
 
-    // Códigos físicos do macOS, ordenados como num teclado ANSI.
+    // Physical macOS key codes in ANSI order. Recording supports other layouts.
     private let rows: [[UInt16]] = [
         [53, 122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111],
         [50, 18, 19, 20, 21, 23, 22, 26, 28, 25, 29, 27, 24, 51],
@@ -17,16 +16,7 @@ struct PhysicalKeyPicker: View {
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(L("Escolher tecla física", "Choose physical key")).font(.title2.weight(.semibold))
-                Spacer()
-                Button(L("Cancelar", "Cancel"), action: cancel).keyboardShortcut(.cancelAction)
-            }
-            Text(L("As posições seguem o layout ANSI. Para ABNT2 ou combinações, use Gravar tecla.",
-                   "Positions follow the ANSI layout. For ABNT2 or key combinations, use Record key."))
-                .font(.callout).foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 7) {
                 ForEach(rows.indices, id: \.self) { index in
                     HStack(spacing: 5) {
                         ForEach(rows[index], id: \.self) { code in
@@ -36,22 +26,19 @@ struct PhysicalKeyPicker: View {
                                 select(trigger)
                             } label: {
                                 Text(trigger.title)
-                                    .font(.system(size: 12, weight: exists ? .semibold : .regular, design: .monospaced))
+                                    .font(.system(size: 12, weight: exists ? .semibold : .medium, design: .monospaced))
                                     .foregroundStyle(exists ? pulsoAccent : Color.primary)
-                                    .frame(minWidth: 29, minHeight: 30)
-                                    .padding(.horizontal, code == 49 ? 12 : 2)
-                                    .background(exists ? pulsoAccent.opacity(0.13) : Color(nsColor: .controlBackgroundColor),
-                                                in: RoundedRectangle(cornerRadius: 4))
-                                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color.primary.opacity(0.1)))
+                                    .frame(maxWidth: .infinity, minHeight: 31)
+                                    .background(exists ? pulsoSelection : Color(nsColor: .controlBackgroundColor),
+                                                in: RoundedRectangle(cornerRadius: 5))
+                                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(exists ? pulsoAccent.opacity(0.5) : pulsoLine))
                             }
                             .buttonStyle(.plain)
+                            .help(exists ? L("Editar \(trigger.title)", "Edit \(trigger.title)") : L("Mapear \(trigger.title)", "Map \(trigger.title)"))
+                            .accessibilityLabel(exists ? L("Editar mapeamento de \(trigger.title)", "Edit mapping for \(trigger.title)") : L("Mapear \(trigger.title)", "Map \(trigger.title)"))
                         }
                     }
                 }
             }
-        }
-        .padding(20)
-        .frame(minWidth: 600)
-        .tint(pulsoAccent)
     }
 }

@@ -6,7 +6,7 @@ struct KeyboardPage: View {
     @EnvironmentObject private var store: ConfigStore
     @State private var selected: Trigger?
     @State private var recording = false
-    @State private var showKeyPicker = false
+    @State private var showKeyboard = true
     @State private var devices: [DetectedDevice] = []
 
     private var triggers: [Trigger] { store.config.triggers.filter(\.isKeyboard) }
@@ -14,27 +14,16 @@ struct KeyboardPage: View {
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
             PageHeader(title: L("Teclado", "Keyboard"),
-                       subtitle: L("Configure teclas e atalhos globais.", "Configure global keys and shortcuts."))
+                       subtitle: L("Escolha uma tecla. Dê a ela uma nova ação.", "Choose a key. Give it a new action."))
             Spacer()
             Button {
                 learn(screenshot: false)
             } label: {
-                Label(L("Gravar tecla", "Record key"), systemImage: "plus")
+                Label(recording ? L("Gravando…", "Recording…") : L("Gravar atalho", "Record shortcut"), systemImage: "record.circle")
             }
             .buttonStyle(.borderedProminent)
             .disabled(!core.running || recording)
             .onChange(of: core.learning) { recording = $0 }
-
-            Button(L("Teclado visual", "Keyboard layout")) { showKeyPicker = true }
-                .disabled(recording)
-                .sheet(isPresented: $showKeyPicker) {
-                    PhysicalKeyPicker(mapped: triggers) { trigger in
-                        add(trigger, screenshot: false)
-                        showKeyPicker = false
-                    } cancel: {
-                        showKeyPicker = false
-                    }
-                }
 
             Menu {
                 Button(L("Gravar tecla para captura de região", "Record a key to capture a region")) { learn(screenshot: true) }
@@ -52,6 +41,19 @@ struct KeyboardPage: View {
         }
         .onAppear { devices = DetectedDevice.read(usage: 6) }
         DeviceSummary(devices: devices, symbol: "keyboard")
+        Card {
+            DisclosureGroup(L("Teclado visual", "Visual keyboard"), isExpanded: $showKeyboard) {
+                VStack(alignment: .leading, spacing: 12) {
+                    PhysicalKeyboard(mapped: triggers) { trigger in add(trigger, screenshot: false) }
+                        .disabled(recording)
+                    Text(L("Clique em uma tecla para configurar. Para ABNT2, ISO ou combinações, use Gravar atalho.",
+                           "Click a key to configure it. For ABNT2, ISO or key combinations, use Record shortcut."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .padding(.top, 12)
+            }
+            .font(.callout.weight(.medium))
+        }
         if recording {
             Card {
                 SettingRow(title: L("Pressione uma tecla ou atalho", "Press a key or shortcut"),
@@ -66,7 +68,7 @@ struct KeyboardPage: View {
                 SettingRow(title: L("Nenhuma tecla mapeada", "No mapped keys"),
                            detail: L("Grave uma tecla ou escolha no teclado visual.", "Record a key or choose one from the keyboard layout."),
                            symbol: "keyboard") {
-                    Button(L("Escolher tecla", "Choose key")) { showKeyPicker = true }
+                    Button(L("Mostrar teclado", "Show keyboard")) { showKeyboard = true }
                         .disabled(recording)
                 }
             }

@@ -37,6 +37,7 @@ public enum IPC {
         public var devices: [String] = []
         /// Resultado da última aplicação de velocidade/aceleração.
         public var pointerReport = ""
+        public var pointerAppliedMultiplier: Double?
 
         public init() {}
 
@@ -52,6 +53,10 @@ public enum IPC {
             memoryMB = info["memory"] as? Double ?? 0
             devices = info["devices"] as? [String] ?? []
             pointerReport = info["pointer"] as? String ?? ""
+            if let multiplier = info["pointerMultiplier"] as? Double,
+               multiplier.isFinite, (0.25 ... 4).contains(multiplier) {
+                pointerAppliedMultiplier = multiplier
+            }
         }
 
         public var userInfo: [String: Any] {
@@ -59,6 +64,7 @@ public enum IPC {
                  "hidReady": hidReady, "build": helperBuild, "learning": learning,
                  "memory": memoryMB, "devices": devices, "pointer": pointerReport]
             if let hidError { info["hidError"] = hidError }
+            if let pointerAppliedMultiplier { info["pointerMultiplier"] = pointerAppliedMultiplier }
             return info
         }
     }

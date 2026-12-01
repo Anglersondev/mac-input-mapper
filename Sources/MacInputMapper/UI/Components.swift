@@ -167,8 +167,8 @@ struct PermissionBanner: View {
                     .font(.title2)
                     .foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(L("Falta liberar o Mac Input Mapper Helper", "Mac Input Mapper Helper needs permission")).font(.headline)
-                    Text(L("Clique em Abrir Ajustes e autorize “Mac Input Mapper Helper”. Se ele não aparecer, clique em Mostrar Helper e adicione esse arquivo pelo botão + nos Ajustes do Sistema.", "Click Open Settings and allow “Mac Input Mapper Helper”. If it is missing, click Show Helper and use the + button in System Settings to add that file."))
+                    Text(L("Permissões do mouse e teclado", "Mouse and keyboard permissions")).font(.headline)
+                    Text(L("Autorize “Mac Input Mapper Helper” nos Ajustes do Sistema. Você pode revisar os dois acessos aqui a qualquer momento.", "Allow “Mac Input Mapper Helper” in System Settings. You can review both permissions here at any time."))
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -190,6 +190,9 @@ struct PermissionBanner: View {
                 Button(L("Mostrar Helper", "Show Helper"), action: core.revealHelper)
                 Button(L("Reiniciar Helper", "Restart Helper"), action: core.restartHelper)
             }
+            Text(L("Se o Helper estiver ausente na Monitoração de Entrada, clique em Mostrar Helper e adicione o arquivo pelo botão + desse painel. O macOS também pode permitir a leitura pela Acessibilidade.",
+                   "If the helper is missing from Input Monitoring, click Show Helper and add the file using the + button in that pane. macOS may also allow reading through Accessibility."))
+                .font(.callout).foregroundStyle(.secondary)
             if let error = core.status.hidError {
                 Text(L("O macOS autorizou a entrada, mas o leitor HID falhou (\(error)).", "macOS allowed input, but the HID reader failed (\(error))."))
                     .font(.caption)
@@ -206,10 +209,9 @@ struct PermissionBanner: View {
                 Text(L("Autorizado, aguardando acesso", "Allowed, waiting for access"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-            } else {
-                Button(L("Abrir Ajustes", "Open Settings")) { core.openPermissionSettings(command) }
-                    .buttonStyle(.borderedProminent)
             }
+            Button(L("Abrir Ajustes", "Open Settings")) { core.openPermissionSettings(command) }
+                .buttonStyle(.bordered)
         }
     }
 }

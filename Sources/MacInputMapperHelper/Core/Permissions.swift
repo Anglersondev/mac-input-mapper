@@ -27,9 +27,7 @@ enum Permissions {
             openDeviceControl()
             return
         }
-        if !inputMonitoring {
-            _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)
-        }
+        _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)
         open("Privacy_ListenEvent")
     }
 

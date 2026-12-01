@@ -305,6 +305,7 @@ final class MouseCore {
         s.learning = learning
         s.memoryMB = Self.memoryFootprintMB()
         s.pointerReport = pointer.report
+        s.pointerAppliedMultiplier = pointer.appliedMultiplier
         s.devices = devices.map {
             let name = $0.name.replacingOccurrences(of: "|", with: "/")
             return "\(name)|\($0.transport)|\(String(format: "%04X:%04X", $0.vendorID, $0.productID))"

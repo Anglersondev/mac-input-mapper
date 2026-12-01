@@ -59,9 +59,7 @@ struct SettingsView: View {
             sidebar
             Divider()
             VStack(spacing: 0) {
-                if core.connected && (!core.running || !core.status.hidReady) {
-                    permissionsBar
-                }
+                permissionsBar
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 16) {
                         serviceNotice
@@ -86,19 +84,26 @@ struct SettingsView: View {
             .background(pulsoCanvas)
         }
         .tint(pulsoAccent)
-        .frame(minWidth: 790, minHeight: 560)
+        .frame(minWidth: 840, minHeight: 600)
     }
 
     private var permissionsBar: some View {
         HStack(spacing: 9) {
             Image(systemName: "lock.shield").foregroundStyle(pulsoAccent)
-            Text(core.running ? L("Permissão adicional disponível para botões HID", "Extra permission available for HID buttons")
-                              : L("Libere a Acessibilidade para ativar os mapeamentos", "Allow Accessibility to activate mappings"))
+            Text(!core.connected ? L("Conectando ao Helper…", "Connecting to helper…")
+                 : (!core.status.accessibility ? L("Autorize a Acessibilidade para usar os mapeamentos", "Allow Accessibility to use mappings")
+                    : (!core.status.inputMonitoring ? L("Confira o acesso aos botões especiais do mouse", "Review access for special mouse buttons")
+                       : L("Permissões de mouse e teclado", "Mouse and keyboard permissions"))))
                 .font(.callout)
             Spacer()
-            Button(L("Permissões", "Permissions")) { showPermissions.toggle() }
-                .popover(isPresented: $showPermissions, arrowEdge: .bottom) {
-                    PermissionBanner().padding(12).frame(width: 430).tint(pulsoAccent)
+            Button(L("Permissões", "Permissions")) { showPermissions = true }
+                .sheet(isPresented: $showPermissions) {
+                    VStack(alignment: .trailing, spacing: 16) {
+                        PermissionBanner()
+                        Button(L("Concluído", "Done")) { showPermissions = false }
+                            .keyboardShortcut(.defaultAction)
+                    }
+                    .padding(24).frame(width: 550).tint(pulsoAccent)
                 }
         }
         .padding(.horizontal, 30)

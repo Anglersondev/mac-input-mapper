@@ -63,17 +63,31 @@ struct TriggerCard: View {
     var body: some View {
         Card {
             HStack(spacing: 11) {
-                Image(systemName: trigger.symbol)
+                if trigger.isKeyboard {
+                    Text(trigger.title)
+                        .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                        .padding(.horizontal, 12).frame(minWidth: 48, minHeight: 38)
+                        .background(pulsoSelection, in: RoundedRectangle(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(pulsoLine))
+                        .foregroundStyle(pulsoAccent)
+                } else {
+                    Image(systemName: trigger.symbol)
                     .font(.system(size: 14, weight: .semibold))
                     .frame(width: 35, height: 35)
                     .background(pulsoSelection, in: RoundedRectangle(cornerRadius: 8))
                     .foregroundStyle(pulsoAccent)
                     .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(trigger.title).font(.system(size: 14, weight: .semibold))
+                    if !trigger.isKeyboard {
+                        Text(trigger.title).font(.system(size: 14, weight: .semibold))
+                    }
                     Text(rowTitle(.click)).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 12)
+                if trigger.isKeyboard {
+                    Image(systemName: "arrow.right").foregroundStyle(.tertiary).accessibilityHidden(true)
+                }
                 ActionMenu(trigger: trigger, kind: .click, profile: profile)
                 if profile == nil {
                     Menu {

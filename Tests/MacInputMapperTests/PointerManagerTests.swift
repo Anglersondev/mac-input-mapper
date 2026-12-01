@@ -4,6 +4,7 @@ import XCTest
 
 final class PointerManagerTests: XCTestCase {
     private final class TestDriver: PointerDriver {
+        var applied: Bool?
         var applications: [PointerSettings] = []
         var mouseArrived: (() -> Void)?
         var reconnects = 0
@@ -91,5 +92,34 @@ final class PointerManagerTests: XCTestCase {
         scheduler.advance(by: 60)
         XCTAssertEqual(driver.applications.map(\.custom), [true, false])
         XCTAssertEqual(scheduler.pendingCount, 0)
+    }
+
+    func testAppliedMultiplierRequiresDriverConfirmation() {
+        let driver = TestDriver()
+        let pointer = PointerManager(driver: driver, scheduler: FakeScheduler())
+        var settings = PointerSettings()
+        settings.custom = true
+        settings.acceleration = false
+        settings.speed = 0.75
+        pointer.update(settings)
+        XCTAssertNil(pointer.appliedMultiplier)
+        driver.applied = true
+        pointer.sessionDidResume()
+        XCTAssertEqual(pointer.appliedMultiplier, 2)
+        driver.applied = false
+        pointer.sessionDidResume()
+        XCTAssertNil(pointer.appliedMultiplier)
+        pointer.restore()
+        XCTAssertNil(pointer.appliedMultiplier)
+    }
+
+    func testAcceleratedTrackingDoesNotClaimAConstantMultiplier() {
+        let driver = TestDriver()
+        driver.applied = true
+        let pointer = PointerManager(driver: driver, scheduler: FakeScheduler())
+        var settings = PointerSettings()
+        settings.custom = true
+        pointer.update(settings)
+        XCTAssertNil(pointer.appliedMultiplier)
     }
 }
