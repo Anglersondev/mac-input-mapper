@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 APP="build/Mac Input Mapper.app"
-VERSION="${1:-1.0.0-rc.1}"
+VERSION="${1:-$(/usr/libexec/PlistBuddy -c 'Print MacInputMapperReleaseLabel' "$APP/Contents/Info.plist")}"
 if [[ ! "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+(-rc[.][0-9]+)?$ ]]; then
     echo "Expected a numeric version or a release candidate" >&2
     exit 1
@@ -24,7 +24,7 @@ if [[ -n "${NOTARY_PROFILE:-}" ]]; then
     xcrun stapler staple "$APP"
     xcrun stapler validate "$APP"
 fi
-if [[ "$VERSION" != *-rc.* ]]; then
+if [[ "$VERSION" != *-rc.* && "${ALLOW_UNNOTARIZED_PACKAGE:-0}" != 1 ]]; then
     xcrun stapler validate "$APP"
     spctl --assess --type execute "$APP"
 fi

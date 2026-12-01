@@ -8,9 +8,9 @@ Personalize botões do mouse, remapeie teclas, ative a rolagem suave e controle 
 
 [![Compilação e testes no macOS](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml/badge.svg)](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml) [![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![macOS 13 ou posterior](https://img.shields.io/badge/macOS-13%2B-blue.svg)](#requisitos-do-sistema)
 
-**[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0-rc.1)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
+**[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
 
-**Versão atual — 1.0.0-rc.1.** Este pré-lançamento está disponível para avaliação. O app usa assinatura ad hoc. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
+**Versão atual — 1.0.0.** Esta versão usa assinatura ad hoc e ainda não foi notarizada. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
 
 ![Ajustes nativos do Mac Input Mapper com mapeamento de botões e um mouse Bluetooth conectado](docs/media/mouse.png)
 
@@ -67,16 +67,16 @@ O Helper reaplica os ajustes salvos durante sua inicialização, ao retomar a se
 
 ## Download e instalação
 
-1. Baixe **[MacInputMapper-1.0.0-rc.1.zip](https://github.com/Anglersondev/mac-input-mapper/releases/download/v1.0.0-rc.1/MacInputMapper-1.0.0-rc.1.zip)** pela [página da versão](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0-rc.1).
+1. Baixe **[MacInputMapper-1.0.0.zip](https://github.com/Anglersondev/mac-input-mapper/releases/download/v1.0.0/MacInputMapper-1.0.0.zip)** pela [página da versão](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0).
 2. Extraia o arquivo, mova **Mac Input Mapper.app** para **Aplicativos** e abra-o.
 3. Em **Permissões**, confira o que suas entradas precisam e conceda **Acessibilidade** ao **Mac Input Mapper Helper**.
 4. Crie um mapeamento em **Mouse** ou **Teclado**. Uma configuração nova começa pausada. Use o botão de reprodução da barra lateral para ativar.
 5. Ative **Geral › Abrir ao ligar o Mac** para iniciar o Helper automaticamente. Autorize em Itens de Início do macOS se o sistema solicitar.
 
-A candidata usa assinatura ad hoc e ainda não passou por notarização. Confira as notas da versão e os avisos de segurança do macOS antes de instalar. Um arquivo SHA-256 acompanha o download. Coloque os dois arquivos na mesma pasta e execute nela o comando abaixo para verificar o ZIP.
+A versão usa assinatura ad hoc e ainda não passou por notarização. Confira as notas da versão e os avisos de segurança do macOS antes de instalar. Um arquivo SHA-256 acompanha o download. Coloque os dois arquivos na mesma pasta e execute nela o comando abaixo para verificar o ZIP.
 
 ```sh
-shasum -a 256 -c MacInputMapper-1.0.0-rc.1.zip.sha256
+shasum -a 256 -c MacInputMapper-1.0.0.zip.sha256
 ```
 
 ### Atualização do Pulso ou Mouse Mapper Mac
@@ -124,7 +124,7 @@ A candidata acrescenta autenticação do código no IPC, transações serializad
 
 A build auditada passou em **147 testes XCTest em cada runner da CI, Apple silicon e Intel**, com compilação Universal e empacotamento em ambos. Os resultados estão na [execução registrada da CI](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46672290721).
 
-O app e o Helper também foram abertos em um Mac Apple silicon, e o ZIP Universal foi verificado após extração. Medições durante entrada ativa, capturas físicas repetidas, velocidade após sair e entrar na sessão e a matriz completa de dispositivos ainda precisam ser concluídos antes da versão estável. Consulte os [critérios de lançamento](docs/RELEASE.md).
+O app e o Helper também foram abertos em um Mac Apple silicon, e o ZIP Universal foi verificado após extração. Medições durante entrada ativa, capturas físicas repetidas, velocidade após sair e entrar na sessão e a matriz completa de dispositivos ainda precisam ser concluídos nesta versão. Consulte os [critérios de lançamento](docs/RELEASE.md).
 
 ## Comparação de ferramentas de mouse e teclado para Mac
 
@@ -175,7 +175,7 @@ O resultado fica em `build/Mac Input Mapper.app`. Use os comandos abaixo para co
 ```sh
 UNIVERSAL=1 ./scripts/build-app.sh
 swift test
-./scripts/package.sh 1.0.0-rc.1
+./scripts/package.sh 1.0.0
 ```
 
 Builds locais usam assinatura ad hoc. Defina `SIGN_IDENTITY` com um certificado válido para manter uma identidade consistente. As instruções de Developer ID e notarização estão no [guia de distribuição](docs/RELEASE.md). Guarde as credenciais fora do repositório.

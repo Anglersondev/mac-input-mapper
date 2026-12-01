@@ -16,3 +16,5 @@ jobs:
       - run: swift test
       - run: UNIVERSAL=1 ./scripts/build-app.sh
       - run: ./scripts/package.sh
+        env:
+          ALLOW_UNNOTARIZED_PACKAGE: '1'

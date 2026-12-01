@@ -6,7 +6,7 @@
 
 The audited application code passed 147 XCTest tests on each of the Apple silicon and Intel runners, with Universal builds and packaging on both. [View the recorded CI run](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46672290721).
 
-No stable tag is created while stability, device compatibility or distribution signing checks remain open. The old Mouse Mapper Mac release and its download were removed at the maintainer's request. Its historical Git tag `v1.0.0` still points to `3827497ac287d4b9efab3d2e608b7a089a20d595`. Resolve the tag conflict before publishing a Mac Input Mapper stable release.
+The maintainer approved publishing Mac Input Mapper 1.0.0 as the latest release before completing the checks below. The package uses ad-hoc signing and has not been notarized. The historical Mouse Mapper Mac commit is tagged `mouse-mapper-mac-v1.0.0`.
 
 ## Stable release preparation
 
