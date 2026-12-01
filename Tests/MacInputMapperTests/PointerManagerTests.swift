@@ -1,0 +1,95 @@
+import XCTest
+@testable import MacInputMapperHelper
+@testable import MacInputMapperShared
+
+final class PointerManagerTests: XCTestCase {
+    private final class TestDriver: PointerDriver {
+        var applications: [PointerSettings] = []
+        var mouseArrived: (() -> Void)?
+        var reconnects = 0
+
+        func refreshConnection() { reconnects += 1 }
+
+        func apply(_ settings: PointerSettings) -> String? {
+            applications.append(settings)
+            return nil
+        }
+
+        func watchArrivals(_ onArrival: (() -> Void)?) {
+            mouseArrived = onArrival
+        }
+    }
+
+    func testLoginReappliesSavedSettingsWithoutADeviceNotification() {
+        let driver = TestDriver()
+        let scheduler = FakeScheduler()
+        let pointer = PointerManager(driver: driver, scheduler: scheduler)
+        var saved = PointerSettings()
+        saved.custom = true
+        saved.acceleration = false
+        saved.speed = 0.67
+
+        pointer.update(saved)
+        XCTAssertEqual(driver.applications, [saved])
+        scheduler.advance(by: 11)
+        XCTAssertEqual(driver.applications, Array(repeating: saved, count: 4))
+        scheduler.advance(by: 60)
+        XCTAssertEqual(driver.applications, Array(repeating: saved, count: 6))
+        XCTAssertEqual(scheduler.pendingCount, 0)
+    }
+
+    func testReconnectKeepsTheLateLoginApplyAndUsesTheCurrentSettings() {
+        let driver = TestDriver()
+        let scheduler = FakeScheduler()
+        let pointer = PointerManager(driver: driver, scheduler: scheduler)
+        var saved = PointerSettings()
+        saved.custom = true
+
+        pointer.update(saved)
+        scheduler.advance(by: 4)
+        saved.speed = 0.8
+        pointer.update(saved)
+        scheduler.advance(by: 7.9)
+        driver.mouseArrived?()
+        let beforeLoginRetry = driver.applications.count
+        scheduler.advance(by: 0.2)
+        XCTAssertEqual(driver.applications.count, beforeLoginRetry + 1)
+        XCTAssertEqual(driver.applications.last, saved)
+    }
+
+    func testResumingSessionImmediatelyReopensDriverAndRestartsBoundedRetries() {
+        let driver = TestDriver()
+        let scheduler = FakeScheduler()
+        let pointer = PointerManager(driver: driver, scheduler: scheduler)
+        var saved = PointerSettings()
+        saved.custom = true
+        saved.acceleration = false
+        pointer.update(saved)
+
+        scheduler.advance(by: 8)
+        let before = driver.applications.count
+        pointer.sessionDidResume()
+        XCTAssertEqual(driver.reconnects, 1)
+        XCTAssertEqual(driver.applications.count, before + 1)
+        scheduler.advance(by: 26)
+        XCTAssertEqual(driver.reconnects, 3)
+        XCTAssertEqual(driver.applications.last, saved)
+        XCTAssertEqual(scheduler.pendingCount, 0)
+    }
+
+    func testDisablingPointerControlCancelsPendingApplications() {
+        let driver = TestDriver()
+        let scheduler = FakeScheduler()
+        let pointer = PointerManager(driver: driver, scheduler: scheduler)
+        var saved = PointerSettings()
+        saved.custom = true
+        pointer.update(saved)
+        pointer.restore()
+
+        XCTAssertNil(driver.mouseArrived)
+        XCTAssertEqual(driver.applications.map(\.custom), [true, false])
+        scheduler.advance(by: 60)
+        XCTAssertEqual(driver.applications.map(\.custom), [true, false])
+        XCTAssertEqual(scheduler.pendingCount, 0)
+    }
+}

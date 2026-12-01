@@ -12,19 +12,21 @@
 	<key>CFBundleAllowMixedLocalizations</key>
 	<true/>
 	<key>CFBundleExecutable</key>
-	<string>MouseMapperMac</string>
+	<string>MacInputMapper</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.anglersondev.mousefixpro</string>
+	<string>com.anglersondev.pulso</string>
 	<key>CFBundleName</key>
-	<string>Mouse Mapper Mac</string>
+	<string>Mac Input Mapper</string>
 	<key>CFBundleDisplayName</key>
-	<string>Mouse Mapper Mac</string>
+	<string>Mac Input Mapper</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.0</string>
+	<string>0.9.0</string>
+	<key>MacInputMapperReleaseLabel</key>
+	<string>1.0.0-rc.1</string>
 	<key>CFBundleVersion</key>
-	<string>11</string>
+	<string>6</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>CFBundleIconFile</key>

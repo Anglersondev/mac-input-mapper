@@ -1,12 +1,11 @@
 #!/bin/bash
-# Compila e monta "build/Mouse Mapper Mac.app", com o Helper dentro.
+# Compila e monta "build/Mac Input Mapper.app", com o Helper dentro.
 #
 #   ./scripts/build-app.sh             compila para este Mac
-#   ./scripts/build-app.sh --install   compila, copia para /Applications e abre
 #   swift test                         roda os testes (não fazem parte deste script)
 #
 # Variáveis opcionais:
-#   UNIVERSAL=1                 binário único para Apple Silicon e Intel (precisa do Xcode completo)
+#   UNIVERSAL=1                 binário único para Apple Silicon e Intel
 #   SIGN_IDENTITY="Meu Cert"    assina com um certificado seu; sem isso a assinatura é ad-hoc
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -24,21 +23,24 @@ for key in CFBundleShortVersionString CFBundleVersion; do
 done
 
 BUILD_FLAGS=(-c release)
-if [[ "${UNIVERSAL:-0}" == "1" ]]; then
-    BUILD_FLAGS+=(--arch arm64 --arch x86_64)
-fi
-
 swift build "${BUILD_FLAGS[@]}"
 BIN="$(swift build "${BUILD_FLAGS[@]}" --show-bin-path)"
 if [[ "${UNIVERSAL:-0}" == "1" ]]; then
-    for executable in MouseMapperMac MouseMapperMacHelper; do
-        lipo "$BIN/$executable" -verify_arch arm64
-        lipo "$BIN/$executable" -verify_arch x86_64
+    mkdir -p build/universal
+    for arch in arm64 x86_64; do
+        swift build "${BUILD_FLAGS[@]}" --triple "$arch-apple-macosx13.0"
     done
+    for executable in MacInputMapper MacInputMapperHelper; do
+        ARM="$(swift build "${BUILD_FLAGS[@]}" --triple arm64-apple-macosx13.0 --show-bin-path)"
+        INTEL="$(swift build "${BUILD_FLAGS[@]}" --triple x86_64-apple-macosx13.0 --show-bin-path)"
+        lipo -create "$ARM/$executable" "$INTEL/$executable" -output "build/universal/$executable"
+        lipo "build/universal/$executable" -verify_arch arm64 x86_64
+    done
+    BIN="build/universal"
 fi
 
-APP="build/Mouse Mapper Mac.app"
-HELPER="$APP/Contents/Library/LoginItems/Mouse Mapper Mac Helper.app"
+APP="build/Mac Input Mapper.app"
+HELPER="$APP/Contents/Library/LoginItems/Mac Input Mapper Helper.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$HELPER/Contents/MacOS" "$HELPER/Contents/Resources"
 
@@ -57,36 +59,26 @@ done
 iconutil -c icns "$ICONSET" -o build/AppIcon.icns
 iconutil -c icns "$HELPER_ICONSET" -o build/HelperIcon.icns
 
-cp "$BIN/MouseMapperMac" "$APP/Contents/MacOS/MouseMapperMac"
+cp "$BIN/MacInputMapper" "$APP/Contents/MacOS/MacInputMapper"
+cp REBIND-LICENSE.txt "$APP/Contents/Resources/"
+cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-cp "$BIN/MouseMapperMacHelper" "$HELPER/Contents/MacOS/MouseMapperMacHelper"
+cp "$BIN/MacInputMapperHelper" "$HELPER/Contents/MacOS/MacInputMapperHelper"
 cp Resources/Helper-Info.plist "$HELPER/Contents/Info.plist"
 cp build/HelperIcon.icns "$HELPER/Contents/Resources/AppIcon.icns"
 
-strip -x "$APP/Contents/MacOS/MouseMapperMac" "$HELPER/Contents/MacOS/MouseMapperMacHelper" 2>/dev/null || true
+strip -x "$APP/Contents/MacOS/MacInputMapper" "$HELPER/Contents/MacOS/MacInputMapperHelper" 2>/dev/null || true
 
 # Assina de dentro para fora: primeiro o Helper, depois o app.
 SIGN="${SIGN_IDENTITY:--}"
-codesign --force --options runtime --sign "$SIGN" "$HELPER"
-codesign --force --options runtime --sign "$SIGN" "$APP"
+if [[ "$SIGN" == "-" ]]; then
+    codesign --force --options runtime --sign "$SIGN" "$HELPER"
+    codesign --force --options runtime --sign "$SIGN" "$APP"
+else
+    codesign --force --timestamp --options runtime --sign "$SIGN" "$HELPER"
+    codesign --force --timestamp --options runtime --sign "$SIGN" "$APP"
+fi
 codesign --verify --deep --strict "$APP"
 
 echo "Pronto: $APP ($(du -sh "$APP" | cut -f1))"
-
-if [[ "${1:-}" == "--install" ]]; then
-    # SIGTERM é tratado como "Sair": o Helper devolve o ponteiro aos ajustes do macOS antes.
-    APP_PROCESSES='MouseMapperMac(Helper)?|MouseFixPro(Helper)?'
-    pkill -TERM -x "$APP_PROCESSES" 2>/dev/null || true
-    for _ in $(seq 1 50); do
-        pgrep -x "$APP_PROCESSES" >/dev/null || break
-        sleep 0.1
-    done
-    rm -rf "/Applications/Mouse Mapper Mac.app"
-    cp -R "$APP" /Applications/
-    open "/Applications/Mouse Mapper Mac.app"
-    echo "Instalado em /Applications."
-    if [[ -d "/Applications/Mouse Fix Pro.app" ]]; then
-        echo "Mova a versão anterior, Mouse Fix Pro.app, para a Lixeira. Seus ajustes e perfis são preservados."
-    fi
-fi

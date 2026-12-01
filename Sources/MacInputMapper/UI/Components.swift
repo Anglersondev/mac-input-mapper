@@ -1,0 +1,215 @@
+import AppKit
+import MacInputMapperShared
+import SwiftUI
+
+// Seleciona o property wrapper, disponível também nas Command Line Tools sem a macro do Xcode 27.
+typealias ViewState<Value> = State<Value>
+
+struct Card<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) { content }
+            .padding(17)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(pulsoPanel))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(pulsoLine))
+    }
+}
+
+struct PageHeader: View {
+    let title: String
+    var subtitle: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.system(size: 30, weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
+            if let subtitle {
+                Text(subtitle).font(.callout).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.bottom, 6)
+    }
+}
+
+struct MappingSection: View {
+    let count: Int
+
+    var body: some View {
+        HStack {
+            Text(L("Mapeamentos", "Mappings"))
+                .font(.system(size: 13, weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            Text(count == 1 ? L("1 entrada", "1 input") : L("\(count) entradas", "\(count) inputs"))
+                .font(.system(size: 12, weight: .medium).monospacedDigit())
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(count == 1 ? L("1 mapeamento", "1 mapping") : L("\(count) mapeamentos", "\(count) mappings"))
+        }
+        .padding(.horizontal, 2)
+        .padding(.top, 4)
+    }
+}
+
+struct DeviceSummary: View {
+    let devices: [DetectedDevice]
+    let symbol: String
+
+    var body: some View {
+        if !devices.isEmpty {
+            HStack(spacing: 7) {
+                Image(systemName: symbol)
+                    .foregroundStyle(pulsoAccent)
+                    .accessibilityHidden(true)
+                Text(devices.map(\.name).joined(separator: ", "))
+                    .lineLimit(1)
+                    .fontWeight(.medium)
+                Spacer(minLength: 8)
+                let bluetooth = devices.allSatisfy { $0.transport.localizedCaseInsensitiveContains("bluetooth") }
+                if bluetooth {
+                    Text("Bluetooth")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .font(.callout)
+            .padding(.horizontal, 11)
+            .frame(minHeight: 32)
+            .background(pulsoPanel, in: RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(pulsoLine))
+        }
+    }
+}
+
+struct SettingRow<Trailing: View>: View {
+    let title: String
+    var detail: String?
+    var symbol: String?
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let symbol {
+                Image(systemName: symbol)
+                    .frame(width: 22)
+                    .foregroundStyle(.secondary)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                if let detail {
+                    Text(detail).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 12)
+            trailing
+        }
+    }
+}
+
+struct LoginItemSetting: View {
+    @EnvironmentObject private var core: HelperLink
+    @ViewState private var loginError: String?
+
+    private var detail: String {
+        switch core.loginItemStatus {
+        case .enabled:
+            return L("Ativo. O Helper inicia em segundo plano.", "On. The helper starts in the background.")
+        case .requiresApproval:
+            return L("Aguardando aprovação do macOS.", "Waiting for macOS approval.")
+        case .notFound:
+            return L("O macOS não encontrou o Helper deste app.", "macOS could not find this app’s helper.")
+        default:
+            return L("Inicia o Helper no login com a janela fechada.", "Starts the helper at login with the window closed.")
+        }
+    }
+
+    var body: some View {
+        let title = L("Abrir ao ligar o Mac", "Open at login")
+        Card {
+            SettingRow(title: title, detail: detail, symbol: "sunrise") {
+                Toggle(title, isOn: Binding(get: { core.launchAtLoginRequested }, set: setLaunchAtLogin))
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+            }
+            if core.loginItemStatus == .requiresApproval {
+                Button(L("Abrir Itens de Início", "Open Login Items"), action: core.openLoginItemsSettings)
+                    .buttonStyle(.link)
+            }
+            if let loginError = loginError ?? core.loginItemUpdateError {
+                Label(loginError, systemImage: "exclamationmark.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func setLaunchAtLogin(_ on: Bool) {
+        do {
+            try core.setLaunchAtLogin(on)
+            loginError = nil
+        } catch {
+            loginError = L("Não foi possível alterar o início automático. \(error.localizedDescription)",
+                           "Could not change the login item. \(error.localizedDescription)")
+        }
+    }
+}
+
+struct PermissionBanner: View {
+    @EnvironmentObject var core: HelperLink
+    var body: some View {
+        Card {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "hand.raised.fill")
+                    .font(.title2)
+                    .foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L("Falta liberar o Mac Input Mapper Helper", "Mac Input Mapper Helper needs permission")).font(.headline)
+                    Text(L("Clique em Abrir Ajustes e autorize “Mac Input Mapper Helper”. Se ele não aparecer, clique em Mostrar Helper e adicione esse arquivo pelo botão + nos Ajustes do Sistema.", "Click Open Settings and allow “Mac Input Mapper Helper”. If it is missing, click Show Helper and use the + button in System Settings to add that file."))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Divider()
+            if PermissionSettings.usesDeviceControlPanel {
+                row(L("Controle do Dispositivo e Acesso a Dados", "Device Control and Data Access"),
+                    L("Autorize o Helper neste painel para interceptar os cliques e ler os sinais do mouse.",
+                      "Allow the helper in this pane to intercept clicks and read mouse signals."),
+                    granted: core.status.accessibility && core.status.inputMonitoring,
+                    ready: core.status.running && core.status.hidReady, command: .openDeviceControl)
+            } else {
+                row(L("Acessibilidade", "Accessibility"), L("Para interceptar cliques e executar ações.", "To intercept clicks and run actions."),
+                    granted: core.status.accessibility, ready: core.status.running, command: .requestAccessibility)
+                row(L("Monitoração de Entrada", "Input Monitoring"), L("Para ler mouses que mandam o botão lateral como tecla.", "To read mice that send side buttons as keys."),
+                    granted: core.status.inputMonitoring, ready: core.status.hidReady, command: .requestInputMonitoring)
+            }
+            HStack {
+                Button(L("Mostrar Helper", "Show Helper"), action: core.revealHelper)
+                Button(L("Reiniciar Helper", "Restart Helper"), action: core.restartHelper)
+            }
+            if let error = core.status.hidError {
+                Text(L("O macOS autorizou a entrada, mas o leitor HID falhou (\(error)).", "macOS allowed input, but the HID reader failed (\(error))."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func row(_ title: String, _ detail: String, granted: Bool, ready: Bool, command: IPC.Command) -> some View {
+        SettingRow(title: title, detail: detail, symbol: ready ? "checkmark.circle.fill" : "circle") {
+            if ready {
+                Text(L("Ativo", "Active")).foregroundStyle(.green)
+            } else if granted {
+                Text(L("Autorizado, aguardando acesso", "Allowed, waiting for access"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Button(L("Abrir Ajustes", "Open Settings")) { core.openPermissionSettings(command) }
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+    }
+}
