@@ -188,6 +188,21 @@ final class ConfigStoreTests: XCTestCase {
         XCTAssertEqual(helper.action(.button(4), .click), .forward)
     }
 
+    func testConcurrentCreationOfTheSameProfilePreservesBothMappings() throws {
+        try ConfigFile.write(Config(), to: url)
+        let app = ConfigStore(url: url, saveDelay: 60)
+        let helper = ConfigStore(url: url, saveDelay: 60)
+        let name = "test.concurrent"
+        app.config.profiles = [AppProfile.app(name, [.map(.button(3), .click, .back)])]
+        helper.config.profiles = [AppProfile.app(name, [.map(.button(4), .click, .forward)])]
+        helper.flush()
+        app.flush()
+        helper.reload()
+        XCTAssertEqual(helper.config.profiles.count, 1)
+        XCTAssertEqual(helper.action(.button(3), .click, profile: name), .back)
+        XCTAssertEqual(helper.action(.button(4), .click, profile: name), .forward)
+    }
+
     func testBadFileIsNeverOverwrittenWhenBackupFails() throws {
         let original = Data("not json".utf8)
         try original.write(to: url)

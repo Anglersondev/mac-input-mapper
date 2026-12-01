@@ -3,6 +3,16 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 APP="build/Mac Input Mapper.app"
 VERSION="${1:-1.0.0-rc.1}"
+if [[ ! "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+(-rc[.][0-9]+)?$ ]]; then
+    echo "Expected a numeric version or a release candidate" >&2
+    exit 1
+fi
+PLIST="$APP/Contents/Info.plist"
+LABEL="$(/usr/libexec/PlistBuddy -c 'Print MacInputMapperReleaseLabel' "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$PLIST")"
+if [[ "$LABEL" != "$VERSION" ]]; then
+    echo "Archive version must match the app version: $LABEL" >&2
+    exit 1
+fi
 NAME="MacInputMapper-$VERSION.zip"
 mkdir -p build/dist
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/mim-package.XXXXXX")"
@@ -14,7 +24,7 @@ if [[ -n "${NOTARY_PROFILE:-}" ]]; then
     xcrun stapler staple "$APP"
     xcrun stapler validate "$APP"
 fi
-if [[ "$VERSION" == "1.0.0" ]]; then
+if [[ "$VERSION" != *-rc.* ]]; then
     xcrun stapler validate "$APP"
     spctl --assess --type execute "$APP"
 fi

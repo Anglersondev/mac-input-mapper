@@ -22,7 +22,8 @@ enum ConfigMerge {
         result.triggers = reconcile(base.triggers, local.triggers, disk.triggers, key: { $0 }) { _, modified, _ in modified }
         result.mappings = mappings(base.mappings, local.mappings, disk.mappings)
         result.profiles = reconcile(base.profiles, local.profiles, disk.profiles, key: \.bundleID) { old, edit, latest in
-            guard let old, let latest else { return edit }
+            guard let latest else { return edit }
+            let old = old ?? AppProfile(bundleID: edit.bundleID, name: "", path: "")
             var result = latest
             result.name = value(old.name, edit.name, latest.name)
             result.path = value(old.path, edit.path, latest.path)
