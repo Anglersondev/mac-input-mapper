@@ -7,6 +7,7 @@ struct KeyboardPage: View {
     @State private var selected: Trigger?
     @State private var recording = false
     @State private var showKeyboard = true
+    @State private var editing: Trigger?
     @State private var devices: [DetectedDevice] = []
 
     private var triggers: [Trigger] { store.config.triggers.filter(\.isKeyboard) }
@@ -44,7 +45,7 @@ struct KeyboardPage: View {
         Card {
             DisclosureGroup(L("Teclado visual", "Visual keyboard"), isExpanded: $showKeyboard) {
                 VStack(alignment: .leading, spacing: 12) {
-                    PhysicalKeyboard(mapped: triggers) { trigger in add(trigger, screenshot: false) }
+                    PhysicalKeyboard(mapped: triggers) { trigger in editing = trigger }
                         .disabled(recording)
                     Text(L("Clique em uma tecla para configurar. Para ABNT2, ISO ou combinações, use Gravar atalho.",
                            "Click a key to configure it. For ABNT2, ISO or key combinations, use Record shortcut."))
@@ -53,6 +54,18 @@ struct KeyboardPage: View {
                 .padding(.top, 12)
             }
             .font(.callout.weight(.medium))
+        }
+        .sheet(isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
+            if let trigger = editing {
+                ActionPicker(current: store.action(trigger, .click), defaultTitle: L("Padrão do sistema", "System default")) { action in
+                    store.addTrigger(trigger)
+                    store.setAction(action, trigger, .click)
+                    selected = trigger
+                    editing = nil
+                } cancel: {
+                    editing = nil
+                }
+            }
         }
         if recording {
             Card {
@@ -89,6 +102,7 @@ struct KeyboardPage: View {
         recording = true
         core.startLearning(keyboard: true) { trigger in
             add(trigger, screenshot: screenshot)
+            if !screenshot { editing = trigger }
             recording = false
         }
     }
