@@ -1,8 +1,14 @@
-# Initial Stable Release — publication gate
+# Releases and stable publication gate
 
-The packaged release candidate is for local evaluation. No stable tag is created while stability, device compatibility or distribution signing checks remain open. The existing repository already has a Mouse Mapper Mac tag named `v1.0.0` at `3827497ac287d4b9efab3d2e608b7a089a20d595`. Resolve the conflict before publishing a Mac Input Mapper stable release.
+## Current pre-release
 
-## Draft release notes
+**[Mac Input Mapper 1.0.0-rc.1](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0-rc.1)** is available for evaluation, with a Universal ZIP and SHA-256 checksum. It uses ad-hoc signing and has not been notarized. Review macOS security prompts before installation.
+
+The audited application code passed 147 XCTest tests on each of the Apple silicon and Intel runners, with Universal builds and packaging on both. [View the recorded CI run](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46672290721).
+
+No stable tag is created while stability, device compatibility or distribution signing checks remain open. The old Mouse Mapper Mac release and its download were removed at the maintainer's request. Its historical Git tag `v1.0.0` still points to `3827497ac287d4b9efab3d2e608b7a089a20d595`. Resolve the tag conflict before publishing a Mac Input Mapper stable release.
+
+## Stable release preparation
 
 Mac Input Mapper provides mouse button and keyboard key remapping, custom keyboard shortcuts, mouse gestures, per-app profiles, smooth scrolling, pointer speed and acceleration controls, and a native interface in English and Brazilian Portuguese.
 
@@ -32,4 +38,6 @@ Set `SIGN_IDENTITY` to a valid Developer ID Application identity. Build with `UN
 
 ## Português (Brasil)
 
-A candidata serve para avaliação local. O lançamento estável exige testes de hardware, retomada de sessão, consumo, assinatura Developer ID e notarização. Execute a matriz acima antes de criar a tag pública ou distribuir o ZIP estável.
+A candidata [1.0.0-rc.1](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0-rc.1) está disponível como pré-lançamento para avaliação, com ZIP Universal e checksum SHA-256. Ela usa assinatura ad hoc e ainda não foi notarizada. A release antiga do Mouse Mapper Mac foi removida a pedido do desenvolvedor, com sua tag histórica preservada.
+
+O lançamento estável exige testes de hardware, retomada de sessão, consumo, assinatura Developer ID e notarização. Execute a matriz acima antes de criar a tag ou distribuir o ZIP estável.

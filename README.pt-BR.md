@@ -1,4 +1,4 @@
-<img src="Resources/AppIcon.png" alt="Ícone do Mac Input Mapper" width="88" height="88">
+<img src="Resources/AppIcon.png" alt="Ícone do Mac Input Mapper com símbolos de teclado e mouse" width="88" height="88">
 
 # Mac Input Mapper – Remapeador grátis de mouse e teclado para Mac
 
@@ -6,72 +6,192 @@
 
 Personalize botões do mouse, remapeie teclas, ative a rolagem suave e controle a aceleração do ponteiro. Gratuito, leve e de código aberto para macOS.
 
-[English](README.md) · [Licença MIT](LICENSE) · [Status da versão e download](docs/RELEASE.md)
+[![Compilação e testes no macOS](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml/badge.svg)](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml)
+[![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![macOS 13 ou posterior](https://img.shields.io/badge/macOS-13%2B-blue.svg)](#requisitos-do-sistema)
 
-![Ajustes reais de teclado do Mac Input Mapper com uma regra para F9](docs/media/keyboard.png)
+**[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0-rc.1)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
+
+**Versão atual — 1.0.0-rc.1.** Este pré-lançamento está disponível para avaliação. O app usa assinatura ad hoc. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
+
+![Ajustes nativos do Mac Input Mapper com mapeamento de botões e um mouse Bluetooth conectado](docs/media/mouse.png)
 
 ## O que é o Mac Input Mapper?
 
-Aplicativo nativo para configurar teclado e mouse. A janela fecha por completo e o Mac Input Mapper Helper continua em segundo plano. Compatível com macOS 13 ou posterior.
+O Mac Input Mapper reúne a personalização de mouse e teclado em um aplicativo nativo para macOS. Transforme um botão extra em atalho, atribua uma tecla física a uma ação do sistema, ajuste a rolagem e configure o movimento do ponteiro na mesma janela.
+
+O aplicativo foi escrito em Swift com interface SwiftUI. Um Helper nativo separado trata as entradas em segundo plano. Ao fechar os ajustes, a interface encerra e o Helper continua aplicando as regras. O idioma padrão é inglês, com Português (Brasil) disponível nas configurações.
+
+Use o app para criar atalhos do dia a dia, dar ações diferentes ao mesmo botão conforme o aplicativo ativo ou personalizar dispositivos USB e Bluetooth usando os sinais que o macOS disponibiliza.
 
 ## Recursos
 
-| Área | O que você pode ajustar |
+| Recurso | Controles disponíveis |
 | --- | --- |
-| Mouse | Botões extras, clique duplo, pressão longa e gestos de arrastar |
-| Teclado | Teclas físicas, combinações e ações do sistema |
-| Rolagem suave | Fluidez, velocidade e direção da rodinha |
-| Aceleração do mouse | Velocidade e rastreamento linear em drivers compatíveis |
-| Perfis por app | Ações diferentes para a mesma entrada em cada aplicativo |
+| Remapeamento de botões do mouse | Atribua atalhos, ações do sistema e navegação aos botões extras |
+| Remapeamento de teclado | Capture uma tecla física ou combinação e escolha uma ação |
+| Atalhos personalizados | Configure combinações de teclado para entradas compatíveis de mouse e teclado |
+| Gestos do mouse | Configure clique duplo, pressão longa e gestos de arrastar |
+| Rolagem suave | Ajuste a fluidez, a velocidade e a direção da rodinha |
+| Aceleração do mouse | Personalize a velocidade e use rastreamento linear em drivers compatíveis |
+| Perfis por aplicativo | Aplique mapeamentos diferentes quando um app específico estiver ativo |
+| Ações do sistema e de janelas | Capturas de tela, mídia, volume, navegação entre mesas e organização de janelas |
+| Uso em segundo plano | Inicie o Helper no login e escolha se o ícone aparece na barra de menus |
+| Idiomas | English e Português (Brasil) |
 
-## Requisitos e instalação
+## Personalização do mouse
 
-1. Coloque **Mac Input Mapper.app** em **Aplicativos** e abra os ajustes uma vez.
-2. Em **Permissões**, conceda **Acessibilidade** ao **Mac Input Mapper Helper** para executar ações. Libere **Monitoração de Entrada** se precisar de botões de mouse que enviam teclas ou sinais HID.
-3. Em **Teclado**, use **Gravar tecla** ou **Escolher tecla**. Em **Mouse**, use **Detectar botão**. Clique na ação atual para abrir o catálogo com busca.
-4. Em **Ponteiro**, confira a velocidade e a aceleração. Em **Geral**, ative **Abrir ao ligar o Mac**. Se o macOS pedir autorização, abra **Itens de Início**.
-5. Use o botão de reprodução na barra lateral para ligar o Mac Input Mapper. **⌃⌥⇧⌘ Esc** pausa as regras ativas. Se o ícone da barra de menus estiver oculto, reabra os ajustes pelo Spotlight.
+Abra **Mouse**, selecione um dispositivo conectado e use **Detectar botão** para identificar uma entrada compatível. Selecione a ação atual para abrir o catálogo com busca.
 
-Na primeira abertura o Mac Input Mapper lê os ajustes do Mouse Mapper Mac, quando disponíveis. Ele começa pausado e salva as alterações em um arquivo próprio. Deixe apenas um dos dois apps ativo para evitar que a mesma entrada dispare duas ações.
+Você pode configurar um botão lateral para Voltar ou Avançar, usar o botão do meio para Mission Control e dar outro atalho a uma pressão longa ou gesto de arrastar. As ações de clique duplo e pressão longa ficam no mesmo mapeamento. Os perfis por aplicativo permitem que um botão se comporte de maneiras diferentes no navegador, editor ou outro programa.
 
-Em **Geral › Idioma**, escolha **English** ou **Português (Brasil)**. O idioma padrão é inglês.
+## Remapeamento de teclado e atalhos
 
-## Captura no Pebble K380s
+Abra **Teclado** e use **Gravar tecla** ou escolha uma entrada no teclado visual. Atribua uma tecla, atalho ou ação compatível, ative o app e teste no programa em que deseja usar o mapeamento.
 
-Em **Teclado › Opções de captura de tela › Gravar tecla para captura de região**, pressione a tecla de câmera. Teste depois em outro aplicativo. Se a tecla física for tratada como uma ação da Logitech, use **Usar F9 para captura de região** e pressione **Fn + câmera**. As ações de captura usam o atalho nativo do macOS e respeitam as opções de salvamento configuradas nele.
+O catálogo inclui captura de tela, reprodução de mídia, volume, bloqueio de tela, atalhos do navegador, organização de janelas, abertura de app ou URL e inserção de textos cadastrados por você. A busca permite encontrar uma ação pelo nome.
 
-## Compatibilidade
+As regras globais seguem o sinal de entrada. Teclados que enviam o mesmo sinal compartilham esse mapeamento. O remapeamento de modificadores isolados fica fora do conjunto de entradas compatíveis desta candidata. Confira a [compatibilidade](#dispositivos-e-compatibilidade) antes de escolher um uso dependente de hardware específico.
 
-O Mac Input Mapper usa os sinais USB e Bluetooth disponíveis no macOS, com regras globais ou específicas por aplicativo. Teclados que emitem o mesmo sinal compartilham a regra global. Botões proprietários, controles de firmware, iluminação e gestos multitouch dependem de suporte específico e ficam fora desta versão.
+![Ajustes de teclado do Mac Input Mapper com teclado visual e uma regra de captura na tecla F9](docs/media/keyboard.png)
 
-O ajuste do ponteiro é reaplicado durante o login, ao voltar à sessão e ao reconectar o dispositivo. A aceleração e a velocidade dependem do que o driver do mouse aceita. As tentativas de reaplicação têm duração limitada.
+### Capturas de tela no Pebble K380s
 
-## Desempenho e privacidade
+Em **Teclado › Opções de captura de tela**, escolha **Gravar tecla para captura de região** e pressione a tecla de câmera. Teste capturas repetidas em outro aplicativo. Se o teclado expuser essa tecla como ação proprietária da Logitech, use **Usar F9 para captura de região** e experimente **Fn + câmera**.
 
-Só o Helper nativo fica em execução com os ajustes fechados. Consulte a [política de privacidade](PRIVACY.md) e o [relatório técnico](docs/AUDIT.md) para conhecer as condições de medição e as limitações.
+As ações enviam o atalho nativo de captura do macOS. As opções do sistema determinam onde as imagens são salvas. A tecla física de câmera do K380s ainda precisa de validação nesta candidata.
 
-## Comparação e perguntas frequentes
+## Rolagem suave e aceleração do mouse
 
-- **Posso usar botões do mouse como atalhos?** Sim, se o macOS reconhecer o clique extra ou o sinal HID for compatível.
-- **Como desligo a aceleração do mouse?** Abra **Ponteiro** e ative o ajuste personalizado em um driver compatível.
-- **Substitui o Logi Options+?** Pode substituir ajustes de entradas padrão. O Logi Options+ oferece funções de hardware Logitech. Karabiner-Elements é focado em teclado. Mac Mouse Fix, LinearMouse, BetterMouse e SteerMouse oferecem abordagens diferentes para mouse e rolagem.
+Em **Rolagem**, ajuste a velocidade, a direção e a suavização da rodinha. Em **Ponteiro**, configure a velocidade e a aceleração. O rastreamento linear depende de o driver aceitar os controles necessários.
 
-## Sobre e doações
+O Helper reaplica os ajustes salvos durante sua inicialização, ao retomar a sessão e ao reconectar o mouse. Ative **Geral › Abrir ao ligar o Mac** para iniciar sem abrir os ajustes. A velocidade após sair e entrar na sessão continua sendo um item de validação física desta candidata.
 
-Desenvolvido por **Anglerson**. A área **Sobre** inclui o [site do desenvolvedor](https://anglerson.com.br/) e a opção de [doação via Pix](https://pixgg.com/Anglerson).
+## Download e instalação
 
-## Compilar
+1. Baixe **[MacInputMapper-1.0.0-rc.1.zip](https://github.com/Anglersondev/mac-input-mapper/releases/download/v1.0.0-rc.1/MacInputMapper-1.0.0-rc.1.zip)** pela [página da versão](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0-rc.1).
+2. Extraia o arquivo, mova **Mac Input Mapper.app** para **Aplicativos** e abra-o.
+3. Em **Permissões**, confira o que suas entradas precisam e conceda **Acessibilidade** ao **Mac Input Mapper Helper**.
+4. Crie um mapeamento em **Mouse** ou **Teclado**. Uma configuração nova começa pausada. Use o botão de reprodução da barra lateral para ativar.
+5. Ative **Geral › Abrir ao ligar o Mac** para iniciar o Helper automaticamente. Autorize em Itens de Início do macOS se o sistema solicitar.
+
+A candidata usa assinatura ad hoc e ainda não passou por notarização. Confira as notas da versão e os avisos de segurança do macOS antes de instalar. Um arquivo SHA-256 acompanha o download. Coloque os dois arquivos na mesma pasta e execute nela o comando abaixo para verificar o ZIP.
 
 ```sh
-./scripts/build-app.sh
-UNIVERSAL=1 ./scripts/build-app.sh
-swift test
+shasum -a 256 -c MacInputMapper-1.0.0-rc.1.zip.sha256
 ```
 
-O resultado fica em `build/Mac Input Mapper.app`. A build local usa assinatura ad-hoc. Para manter a mesma identidade nas atualizações, defina `SIGN_IDENTITY` com o nome do seu certificado. O alvo de testes do SwiftPM usa XCTest.
+### Atualização do Pulso ou Mouse Mapper Mac
 
-O motor de mouse vem do [Mouse Mapper Mac](https://github.com/Anglersondev/mac-input-mapper/tree/3827497ac287d4b9efab3d2e608b7a089a20d595). A geometria de organização de janelas foi adaptada do [Rebind](https://github.com/Blinks44/rebind), com sua licença MIT em `REBIND-LICENSE.txt`. O [REA](https://github.com/morluto/rea) foi utilizado para análise estática da estrutura do Logi Options+ durante o desenvolvimento.
+O Mac Input Mapper mantém os identificadores de bundle e o diretório de configuração do Pulso para reaproveitar os perfis existentes. Em uma configuração nova, importa os ajustes do Mouse Mapper Mac quando disponíveis. Uma mudança da identidade de assinatura pode exigir nova autorização de permissões.
 
-## Contribuições e licença
+Deixe um remapeador ativo durante os testes para evitar ações duplicadas. A [política de privacidade](PRIVACY.md) explica onde ficam as configurações e os textos cadastrados para uso em ações.
 
-Consulte [Como contribuir](CONTRIBUTING.md), [Segurança](SECURITY.md), [Histórico de mudanças](CHANGELOG.md) e a [licença MIT](LICENSE).
+## Permissões do macOS
+
+| Permissão | Finalidade |
+| --- | --- |
+| Acessibilidade | Permite ao Helper interceptar entradas mapeadas e executar atalhos ou ações do sistema |
+| Monitoração de Entrada | Usada por botões compatíveis que enviam sinais de teclado, mídia ou HID |
+| Itens de Início | Inicia o Helper no login quando você ativa a inicialização automática |
+
+Use **Permissões** no app para conferir o estado atual. As ações comuns de captura usam atalhos de teclado do macOS. Os detalhes sobre tratamento de dados estão em [Privacidade](PRIVACY.md).
+
+## Requisitos do sistema
+
+| Componente | Requisito |
+| --- | --- |
+| Sistema operacional | macOS 13 Ventura ou posterior |
+| Processador | Apple silicon ou Intel, com as duas arquiteturas no arquivo Universal |
+| Dispositivos | Entradas compatíveis de mouse e teclado USB ou Bluetooth disponíveis no macOS |
+| Ferramentas de compilação | Swift 5.9 ou posterior e SDK do macOS. Xcode com XCTest para os testes |
+
+O alvo mínimo de compilação é macOS 13. A CI compila e testa no macOS 15 em Apple silicon e Intel. Os testes físicos e a execução em macOS 13 fazem parte dos critérios para o lançamento estável.
+
+## Dispositivos e compatibilidade
+
+O Mac Input Mapper trata cliques comuns, sinais de teclado e entradas HID compatíveis pelas interfaces do macOS. Durante a auditoria local, a detecção reconheceu um Logitech Pebble K380s e um UGREEN BLE Mouse.
+
+A disponibilidade dos botões depende do que o macOS e o driver expõem. Controles de firmware, recursos proprietários, iluminação e gestos multitouch exigem suporte específico. Teclados físicos ANSI, ISO e ABNT2, reconexão Bluetooth e desconexão durante um remapeamento estão na [matriz de validação](docs/RELEASE.md).
+
+## Desempenho, privacidade e segurança
+
+A interface e o motor de entrada são processos nativos separados. Fechar os ajustes libera a interface e deixa o Helper tratando as entradas configuradas. O pacote Swift não declara dependências externas de execução.
+
+As entradas são processadas localmente. A digitação comum não é registrada e o app não tem serviço de telemetria. Mapeamentos, textos cadastrados e preferências ficam no Mac. O diagnóstico opcional funciona sob demanda e usa o canal local autenticado entre a interface e o Helper.
+
+A candidata acrescenta autenticação do código no IPC, transações serializadas de configuração, backup obrigatório antes de recuperar arquivos inválidos e controle compartilhado de teclas sintéticas. Consulte a [auditoria técnica](docs/AUDIT.md), a [política de privacidade](PRIVACY.md) e a [política de segurança](SECURITY.md) para conhecer as evidências e limitações.
+
+## Estado da validação
+
+A build auditada passou em **147 testes XCTest em cada runner da CI, Apple silicon e Intel**, com compilação Universal e empacotamento em ambos. Os resultados estão na [execução registrada da CI](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46672290721).
+
+O app e o Helper também foram abertos em um Mac Apple silicon, e o ZIP Universal foi verificado após extração. Medições durante entrada ativa, capturas físicas repetidas, velocidade após sair e entrar na sessão e a matriz completa de dispositivos ainda precisam ser concluídos antes da versão estável. Consulte os [critérios de lançamento](docs/RELEASE.md).
+
+## Comparação de ferramentas de mouse e teclado para Mac
+
+O Mac Input Mapper reúne botões do mouse, regras de teclado, rolagem e controle de ponteiro. Ao compará-lo com Logi Options+, Karabiner-Elements, Mac Mouse Fix, LinearMouse, BetterMouse ou SteerMouse, confira as entradas e funções do seu dispositivo, as permissões necessárias e o estado atual da versão de cada app.
+
+No Mac Input Mapper, a tabela de recursos descreve os controles implementados. A seção de compatibilidade e a auditoria documentam os limites da candidata.
+
+## Perguntas frequentes
+
+### O Mac Input Mapper é gratuito e de código aberto?
+
+Sim. O código está disponível sob a [licença MIT](LICENSE). As doações são opcionais.
+
+### Posso usar um botão do mouse como atalho do teclado?
+
+Sim. Selecione uma entrada compatível em **Mouse**, abra a ação e configure um atalho. Use um perfil por aplicativo para mudar o comportamento naquele programa.
+
+### Como desligar a aceleração do mouse no macOS?
+
+Abra **Ponteiro** e ative os controles personalizados. O rastreamento linear depende do driver. Teste o resultado com seu dispositivo e versão do macOS.
+
+### Funciona com qualquer mouse e teclado?
+
+O suporte depende dos sinais que o dispositivo disponibiliza ao macOS. A seção de compatibilidade apresenta o escopo e os testes físicos pendentes.
+
+### O aplicativo precisa ficar aberto?
+
+O Helper precisa continuar em execução para aplicar as regras. Você pode fechar os ajustes, ativar a inicialização automática e escolher se deseja mostrar o ícone na barra de menus.
+
+### Como pausar os mapeamentos rapidamente?
+
+Pressione **Control + Option + Shift + Command + Esc** (**⌃⌥⇧⌘ Esc**) ou use o controle de pausa nos ajustes. Reabra os ajustes pelo Spotlight se o ícone da barra de menus estiver oculto. O teste físico do atalho de emergência está na lista de validação.
+
+### Onde relato um problema?
+
+Abra um [relato de bug](https://github.com/Anglersondev/mac-input-mapper/issues/new?template=bug.md) com versão do macOS, modelo do dispositivo, conexão USB ou Bluetooth, estado das permissões e passos para reproduzir. Revise os diagnósticos antes de compartilhá-los.
+
+## Compilar a partir do código
+
+```sh
+git clone https://github.com/Anglersondev/mac-input-mapper.git
+cd mac-input-mapper
+./scripts/build-app.sh
+```
+
+O resultado fica em `build/Mac Input Mapper.app`. Use os comandos abaixo para compilar o app Universal, rodar os testes ou gerar o arquivo da candidata.
+
+```sh
+UNIVERSAL=1 ./scripts/build-app.sh
+swift test
+./scripts/package.sh 1.0.0-rc.1
+```
+
+Builds locais usam assinatura ad hoc. Defina `SIGN_IDENTITY` com um certificado válido para manter uma identidade consistente. As instruções de Developer ID e notarização estão no [guia de distribuição](docs/RELEASE.md). Guarde as credenciais fora do repositório.
+
+## Contribuir
+
+Relatos de bugs, resultados com dispositivos, correções de tradução e contribuições focadas são bem-vindos. Comece pelo [guia de contribuição](CONTRIBUTING.md), [código de conduta](CODE_OF_CONDUCT.md) e [changelog](CHANGELOG.md). Use a [política de segurança](SECURITY.md) para comunicar vulnerabilidades.
+
+## Licença e créditos
+
+O Mac Input Mapper usa a [licença MIT](LICENSE). O motor de mouse vem do [Mouse Mapper Mac](https://github.com/Anglersondev/mac-input-mapper/tree/3827497ac287d4b9efab3d2e608b7a089a20d595). A geometria de organização de janelas foi adaptada do [Rebind](https://github.com/Blinks44/rebind), com o aviso MIT preservado em [REBIND-LICENSE.txt](REBIND-LICENSE.txt). O [REA](https://github.com/morluto/rea) foi usado para análise estática do Logi Options+ durante o desenvolvimento.
+
+## Desenvolvedor e doações
+
+Desenvolvido por **Anglerson**. As doações opcionais apoiam o desenvolvimento, a documentação e os testes com dispositivos.
+
+[Site do desenvolvedor](https://anglerson.com.br/) · [GitHub](https://github.com/Anglersondev) · [Doar via Pix](https://pixgg.com/Anglerson)

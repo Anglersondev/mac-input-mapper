@@ -25,14 +25,16 @@ Authenticated XPC on macOS 13 was evaluated. A named XPC service would require a
 - Mac16,8, Apple silicon, macOS 15.8.3 (24H241), Swift 6.1.2. Local build has arm64 and x86_64 slices. The current host ran arm64.
 - The installed Pulso and candidate were not run together during the runtime check. Both map to the existing Pulso app and Helper bundle IDs and configuration folder. Existing settings remained byte-for-byte identical during the smoke test. The old helper was stopped temporarily for observation.
 - Six consecutive paused samples with settings open, no input sent and no Accessibility approval for this candidate showed 15,040 KiB RSS, or **14.7 MiB**, and **0.0%** CPU as displayed by `ps`. This is a snapshot of an idle helper, with rounding. It cannot establish input latency, energy use, active CPU use or leaks.
-- The CLT installation could not run `xctrace` or import XCTest. A temporary local assertions adapter ran **147 existing and added test methods** with zero failures. GitHub CI uses real XCTest with Xcode. No Instruments traces were collected on this Mac.
+- The CLT installation could not run `xctrace` or import XCTest. A temporary local assertions adapter ran **147 existing and added test methods** with zero failures. The [GitHub CI run for dfd6bd9](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46672290721) ran real XCTest with Xcode on Apple silicon and Intel. Each runner executed **147 tests with zero failures**, then completed a Universal build and packaging. No Instruments traces were collected on this Mac.
 - Visually reviewed the native settings in English. Real mouse and keyboard screenshots appear in `docs/media`. The candidate retains the existing tested language-switch mechanism, but full localization coverage, dark mode and formal accessibility testing still require verification.
 
 ## Release status
 
 Keep the candidate label. Stable publication requires physical input with permission, capture from the Pebble, pointer speed after logout/login, disconnect and sleep while remapping, macOS 13 and Intel runtime checks, registered emergency chord with mouse-only settings, Instruments measurements, full Xcode CI, and a Developer ID notarized and stapled download. The inherited `v1.0.0` tag is already occupied by Mouse Mapper Mac. No stable tag should be moved or published during this audit.
 
-The static site was checked over local HTTP in both languages and marked noindex. Indexable build settings require confirmed public URLs. Search Console and public landing page availability have not been validated.
+The static site was checked over local HTTP and in Chrome headless in both languages at 320, 390, 768 and 1440 px. All eight combinations had no horizontal overflow, correct language and semantic main heading, and a keyboard-focusable skip link. Desktop and mobile screenshots were visually inspected. The preview is marked noindex. Indexable build settings require confirmed public URLs. Search Console and public landing page availability have not been validated.
+
+At the maintainer's request, the old Mouse Mapper Mac release was removed. Its historical tag remains. Mac Input Mapper is distributed under the candidate tag `v1.0.0-rc.1`, with the signing and validation limitations stated in its release notes.
 
 ## Português (Brasil)
 
