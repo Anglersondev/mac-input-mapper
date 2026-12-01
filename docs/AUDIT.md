@@ -38,11 +38,11 @@ Equivalent-DPI selection uses an explicit reference entered by the user. Presets
 
 ## Release status
 
-Keep the candidate label. Stable publication requires physical input with permission, capture from the Pebble, pointer speed after logout/login, disconnect and sleep while remapping, macOS 13 and Intel runtime checks, registered emergency chord with mouse-only settings, Instruments measurements, full Xcode CI, and a Developer ID notarized and stapled download. The inherited `v1.0.0` tag is already occupied by Mouse Mapper Mac. No stable tag should be moved or published during this audit.
+Mac Input Mapper 1.0, build 9, was published at the maintainer's explicit request. Physical input with permission, capture from the Pebble, pointer speed after logout/login, disconnect and sleep while remapping, macOS 13 hardware checks, the registered emergency chord with mouse-only settings, Instruments measurements and Developer ID notarization remain pending. The historical Mouse Mapper Mac commit is tagged `mouse-mapper-mac-v1.0.0`.
 
 The static site was checked over local HTTP and in Chrome headless in both languages at 320, 390, 768 and 1440 px. All eight combinations had no horizontal overflow, correct language and semantic main heading, and a keyboard-focusable skip link. Desktop and mobile screenshots were visually inspected. The preview is marked noindex. Indexable build settings require confirmed public URLs. Search Console and public landing page availability have not been validated.
 
-At the maintainer's request, the old Mouse Mapper Mac release was removed. Its historical tag remains. Mac Input Mapper is distributed under the candidate tag `v1.0.0-rc.1`, with the signing and validation limitations stated in its release notes.
+The maintainer requested removal of previous release pages. The current single release is `v1.0.0`, with signing and validation limitations stated in its notes.
 
 ## Português (Brasil)
 

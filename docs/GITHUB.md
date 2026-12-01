@@ -1,6 +1,6 @@
 # GitHub release setup
 
-Target: the existing repository with ID 1475791353, formerly `Anglersondev/mouse-mapper-mac`. The change to `Anglersondev/mac-input-mapper` reuses its history, issues, stars and releases. Keep the inherited `v1.0.0` tag attached to its original Mouse Mapper Mac commit. Resolve the stable-tag naming conflict before publication.
+The existing repository with ID 1475791353 was renamed from `Anglersondev/mouse-mapper-mac` to `Anglersondev/mac-input-mapper`. The current release is Mac Input Mapper 1.0, build 9, at `v1.0.0`. The historical Mouse Mapper Mac commit is tagged `mouse-mapper-mac-v1.0.0`.
 
 The repository uses this expanded GitHub About description:
 
@@ -12,4 +12,4 @@ The following 20 topics are configured:
 
 Use `website/` as the static source when the final host is confirmed. The site build takes the actual HTTPS base URL to generate canonical, Open Graph, hreflang, robots and sitemap metadata. Deploy only after the linked release and Pages URLs work. Upload `docs/media/social-preview.png` under **Settings › General › Social preview** once generated.
 
-The old Mouse Mapper Mac release was removed at the maintainer's request. Keep its historical Git tag attached to the original commit. The Mac Input Mapper candidate is distributed as `v1.0.0-rc.1`, marked as a pre-release, with an ad-hoc-signed Universal ZIP and SHA-256 checksum. Stable publication requires the gates in [RELEASE.md](RELEASE.md).
+The old Mouse Mapper Mac and candidate release pages were removed at the maintainer's request. One release remains at `v1.0.0`, with an ad-hoc-signed Universal ZIP and SHA-256 checksum. Current verification and pending checks are documented in [RELEASE.md](RELEASE.md).

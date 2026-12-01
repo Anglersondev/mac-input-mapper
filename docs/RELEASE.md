@@ -1,10 +1,10 @@
 # Releases and stable publication gate
 
-## Current pre-release
+## Current release
 
-**[Mac Input Mapper 1.0.0-rc.1](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0-rc.1)** is available for evaluation, with a Universal ZIP and SHA-256 checksum. It uses ad-hoc signing and has not been notarized. Review macOS security prompts before installation.
+**[Mac Input Mapper 1.0, build 9](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** is available with a Universal ZIP and SHA-256 checksum. It includes equivalent-DPI controls and pointer reapplication. The package uses ad-hoc signing and has not been notarized. Review macOS security prompts before installation.
 
-The audited application code passed 147 XCTest tests on each of the Apple silicon and Intel runners, with Universal builds and packaging on both. [View the recorded CI run](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46672290721).
+Intel CI ran 154 XCTest tests with zero failures, followed by Universal compilation and packaging. The local Apple silicon assertions adapter ran 154 checks with zero failures. Apple silicon CI was queued at publication. [View current CI results](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46695711620).
 
 The maintainer approved publishing Mac Input Mapper 1.0.0 as the latest release before completing the checks below. The package uses ad-hoc signing and has not been notarized. The historical Mouse Mapper Mac commit is tagged `mouse-mapper-mac-v1.0.0`.
 
@@ -15,7 +15,7 @@ Mac Input Mapper provides mouse button and keyboard key remapping, custom keyboa
 - Minimum OS: macOS 13 Ventura.
 - Architectures: Apple silicon and Intel in one bundle. A universal binary does not replace runtime verification on each platform.
 - Install: unzip **MacInputMapper-1.0.0.zip**, move the app into Applications, open it, and grant only the permissions documented in the README.
-- The stable release will list Developer ID verification, notarization, the SHA-256 checksum, and a permanent download link after publication.
+- The published release includes a SHA-256 checksum and download link. Developer ID signing and notarization remain pending.
 
 ## macOS validation matrix
 
@@ -38,6 +38,6 @@ Set `SIGN_IDENTITY` to a valid Developer ID Application identity. Build with `UN
 
 ## Português (Brasil)
 
-A candidata [1.0.0-rc.1](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0-rc.1) está disponível como pré-lançamento para avaliação, com ZIP Universal e checksum SHA-256. Ela usa assinatura ad hoc e ainda não foi notarizada. A release antiga do Mouse Mapper Mac foi removida a pedido do desenvolvedor, com sua tag histórica preservada.
+A versão [1.0, build 9](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0) está publicada com DPI equivalente, reaplicação do ponteiro, ZIP Universal e checksum SHA-256. Usa assinatura ad hoc. A notarização e a validação física completa permanecem pendentes. As releases anteriores foram removidas a pedido do desenvolvedor.
 
-O lançamento estável exige testes de hardware, retomada de sessão, consumo, assinatura Developer ID e notarização. Execute a matriz acima antes de criar a tag ou distribuir o ZIP estável.
+A matriz acima registra os testes de hardware, retomada de sessão, consumo e distribuição que ainda precisam ser concluídos.
