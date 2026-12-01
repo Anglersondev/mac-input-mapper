@@ -1,10 +1,10 @@
 # GitHub release setup
 
-The existing repository with ID 1475791353 was renamed from `Anglersondev/mouse-mapper-mac` to `Anglersondev/mac-input-mapper`. The current release is Mac Input Mapper 1.0, build 9, at `v1.0.0`. The historical Mouse Mapper Mac commit is tagged `mouse-mapper-mac-v1.0.0`.
+The existing repository with ID 1475791353 was renamed from `Anglersondev/mouse-mapper-mac` to `Anglersondev/mac-input-mapper`. The current release is Mac Input Mapper 1.0 at `v1.0.0`. The historical Mouse Mapper Mac commit is tagged `mouse-mapper-mac-v1.0.0`.
 
 The repository uses this expanded GitHub About description:
 
-> Free, open-source mouse and keyboard remapper for macOS. Customize mouse buttons, remap keys, create shortcuts and per-app profiles, enable smooth scrolling, and adjust pointer speed and mouse acceleration. Native Swift app for Apple silicon and Intel. English and Brazilian Portuguese.
+> Free, open-source mouse and keyboard remapper for macOS. Remap buttons and keys, create shortcuts and app profiles, and customize smooth scrolling, pointer speed and acceleration. Includes equivalent-DPI presets, a visual keyboard and device battery readings. Native Swift app for Apple silicon and Intel. English / PT-BR.
 
 The following 20 topics are configured:
 

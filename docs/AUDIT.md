@@ -22,6 +22,17 @@ Authenticated XPC on macOS 13 was evaluated. A named XPC service would require a
 
 ## Runtime and resource evidence
 
+### Native controls and permission access
+
+- The permission button previously disappeared when the transient warning bar was removed after access became available. The toolbar is now persistent. Its native sheet keeps both Open Settings buttons and Show Helper accessible, including during Helper reconnection.
+- Equivalent-DPI reference entry previously retained speed while target selection changed speed. The interface now separates these operations, offers direct preset buttons and flushes target changes before requesting reapplication.
+- Driver feedback now includes a verified applied multiplier. The global compatibility path checks acceleration and resolution in IOHIDSystem before claiming success. Status decoding rejects missing, non-finite and out-of-range multipliers.
+- The native test selected 3200 equivalent DPI with a 1600 reference. Saved speed became 0.75, representing 2×, and driver resolution became 200 × 65536. Selecting 1600 restored speed 0.5 and verified 1×. The original pointer settings and the test-only keyboard mapping were restored afterward.
+- Real screenshots show the current Brazilian Portuguese interface, including a temporary F9 capture rule used for UI validation. The rule was removed after capture. The latest helper awaited renewed Accessibility consent. The user elected to install and authorize manually, so physical shortcut execution was left pending.
+- macOS System Information reported 100% for the Pebble K380s. The UGREEN BLE Mouse reported no battery value. A cached UI query reads those OS-provided values on demand. The Helper has no battery timer. Invalid and ambiguous readings remain unavailable.
+
+Current automated results are recorded in [GitHub Actions](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46704078312). The Command Line Tools installation lacks XCTest locally, so actual XCTest results come from CI.
+
 ### Pointer sensitivity update, build 9
 
 The old and current pointer math use the same 0.25× to 4× scale. The running app was paused during the comparison, with custom pointer controls and acceleration-off saved. Pausing suspends the pointer override. A new message on the Pointer page makes this state visible.
@@ -38,7 +49,7 @@ Equivalent-DPI selection uses an explicit reference entered by the user. Presets
 
 ## Release status
 
-Mac Input Mapper 1.0, build 9, was published at the maintainer's explicit request. Physical input with permission, capture from the Pebble, pointer speed after logout/login, disconnect and sleep while remapping, macOS 13 hardware checks, the registered emergency chord with mouse-only settings, Instruments measurements and Developer ID notarization remain pending. The historical Mouse Mapper Mac commit is tagged `mouse-mapper-mac-v1.0.0`.
+Mac Input Mapper 1.0 was published at the maintainer's explicit request. Physical input with permission, capture from the Pebble, pointer speed after logout/login, disconnect and sleep while remapping, macOS 13 hardware checks, the registered emergency chord with mouse-only settings, Instruments measurements and Developer ID notarization remain pending. The historical Mouse Mapper Mac commit is tagged `mouse-mapper-mac-v1.0.0`.
 
 The static site was checked over local HTTP and in Chrome headless in both languages at 320, 390, 768 and 1440 px. All eight combinations had no horizontal overflow, correct language and semantic main heading, and a keyboard-focusable skip link. Desktop and mobile screenshots were visually inspected. The preview is marked noindex. Indexable build settings require confirmed public URLs. Search Console and public landing page availability have not been validated.
 

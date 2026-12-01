@@ -10,7 +10,7 @@ Customize mouse buttons, remap keyboard keys, enable smooth scrolling and contro
 
 **[Download for macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Support development](https://pixgg.com/Anglerson)
 
-**Current version — 1.0.0.** This release uses ad-hoc signing and has not been notarized. Hardware validation, Developer ID signing and notarization are tracked in the [release checklist](docs/RELEASE.md).
+**Current version — 1.0.** This release uses ad-hoc signing and has not been notarized. Hardware validation, Developer ID signing and notarization are tracked in the [release checklist](docs/RELEASE.md).
 
 ![Native Mac Input Mapper mouse settings with button mappings and a connected Bluetooth mouse](docs/media/mouse.png)
 
@@ -36,6 +36,7 @@ Use it to create shortcuts for everyday work, give the same button different act
 | System and window actions | Screenshots, media, volume, desktop navigation and window layouts |
 | Background operation | Start the Helper at login and choose whether to show its menu bar icon |
 | Languages | English and Português (Brasil) |
+| Device battery | macOS-reported Bluetooth battery percentages, cached and refreshed on demand |
 
 ## Mouse customization
 
@@ -45,13 +46,13 @@ Examples include a side button for Back or Forward, the middle button for Missio
 
 ## Keyboard remapping and custom shortcuts
 
-Open **Keyboard** and select **Record key**, or choose an input from the visual keyboard. Assign a key, shortcut or supported action, then enable the app and try it in your target application.
+Open **Keyboard** and click a key on the visual keyboard to open the action catalog. Mapped keys are highlighted. Use **Record shortcut** for combinations or another physical layout, choose an action, then try it in your target application.
 
 The action catalog includes screenshot controls, media playback, volume, screen locking, browser shortcuts, window layouts, opening an app or URL, and inserting text you explicitly configure. Search lets you find an action by its name.
 
 Global rules follow the input signal. Keyboards that send the same signal share that mapping. Standalone modifier remapping is outside this candidate's supported input set. See [compatibility](#supported-devices-and-compatibility) before choosing a hardware-specific workflow.
 
-![Mac Input Mapper keyboard settings with the visual keyboard and an F9 screenshot mapping](docs/media/keyboard.png)
+![Native Mac Input Mapper keyboard settings with clickable physical keys and highlighted mappings](docs/media/keyboard.png)
 
 ### Screenshots with the Pebble K380s
 
@@ -61,7 +62,11 @@ Screenshot actions send the native macOS screenshot shortcut. The system's scree
 
 ## Smooth scrolling and mouse acceleration
 
-Build 9 of version 1.0 adds equivalent-DPI presets and a custom value in **Pointer**. Enter the hardware DPI selected on your mouse, turn off acceleration and choose a target sensitivity. The software scale ranges from one quarter to four times the reference. The selected hardware DPI is supplied by you. A paused-state message explains when pointer adjustments are suspended, and **Reapply settings** retries the current driver settings.
+In **Pointer**, enter **Mouse hardware DPI reference**, then choose an equivalent-DPI preset or type a custom target and click **Apply**. Speed buttons and the slider offer direct control from 0.25× to 4×. **Applied to mouse** appears after the Helper verifies the driver properties for the selected speed. **Reapply** retries the current settings.
+
+The hardware reference describes the DPI already selected on your mouse. Editing it changes the displayed equivalent-DPI values while retaining the current speed. Choose a preset or apply a target to change speed. Consistent equivalent-DPI sensitivity uses acceleration off.
+
+![Mac Input Mapper pointer settings with software DPI presets, custom sensitivity and verified driver feedback](docs/media/pointer.png)
 
 In **Scrolling**, adjust the wheel's speed, direction and smooth-scrolling behavior. In **Pointer**, configure pointer speed and acceleration. Linear tracking is available when the mouse driver supports the required controls.
 
@@ -95,7 +100,7 @@ Keep one remapper active while testing a mapping to avoid duplicated actions. Th
 | Input Monitoring | Used for supported mouse buttons that expose keyboard, media or HID signals |
 | Login Items | Starts the Helper at login when you enable automatic startup |
 
-Use **Permissions** in the app to review its current state. Normal screenshot actions use macOS keyboard shortcuts. Details about data handling are in [Privacy](PRIVACY.md).
+**Permissions** stays available at the top of the app, including after access is granted. Its window keeps both **Open Settings** buttons available. macOS may allow HID reading through Accessibility while showing no separate Input Monitoring entry. If separate approval is needed and the Helper is absent, use **Show Helper** and add that app using the + button in Input Monitoring. Normal screenshot actions use macOS keyboard shortcuts. Details about data handling are in [Privacy](PRIVACY.md).
 
 ## System requirements
 
@@ -109,6 +114,8 @@ Use **Permissions** in the app to review its current state. Normal screenshot ac
 The deployment target is macOS 13. Build and test CI runs on macOS 15 for Apple silicon and Intel. Hardware checks and a macOS 13 runtime check remain part of the stable-release gate.
 
 ## Supported devices and compatibility
+
+The device summary shows the Bluetooth battery percentage when macOS reports it. Readings are cached for five minutes and can be refreshed manually while settings are open. Battery queries run outside the UI thread. The Helper does not poll for battery levels. The local check reported 100% for the Pebble K380s and no battery value for the UGREEN BLE Mouse. Devices without a reported value display **Battery unavailable**.
 
 Mac Input Mapper handles standard mouse clicks, keyboard signals and supported HID inputs using macOS interfaces. Device discovery detected a Logitech Pebble K380s and a UGREEN BLE Mouse during the local audit.
 
@@ -124,9 +131,9 @@ The candidate adds signed-peer IPC checks, serialized configuration transactions
 
 ## Validation status
 
-The audited build passed **147 XCTest tests on each of the Apple silicon and Intel CI runners**, with Universal compilation and packaging on both. The [recorded CI run](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46672290721) contains the results.
+The current regression suite covers input handling, configuration recovery, concurrent edits, equivalent-DPI conversion, verified pointer feedback and battery parsing. GitHub Actions runs XCTest, Universal compilation and packaging on Intel and Apple silicon. [View results for the current application code](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46704078312).
 
-The app and Helper were also launched on an Apple silicon Mac, and the Universal ZIP was checked after extraction. Active-input performance measurements, repeated physical screenshots, pointer behavior after logout and login, and the full hardware matrix are still required for this build. See the [release checklist](docs/RELEASE.md).
+The native interface was checked on an Apple silicon Mac. Choosing 3200 equivalent DPI with a 1600 reference set 2× speed and the expected driver resolution. Choosing 1600 restored 1×. The latest authorization and physical shortcut test will be completed by the user after manual installation. Active-input performance, logout/login and the full hardware matrix remain in the [release checklist](docs/RELEASE.md).
 
 ## Comparing mouse and keyboard tools for Mac
 

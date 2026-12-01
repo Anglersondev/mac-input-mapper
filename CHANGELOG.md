@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0 — Native interface and input controls
+
+- Keep Permissions available after approval and during Helper restarts, in a persistent native sheet.
+- Keep both permission settings links visible and explain macOS effective HID access.
+- Add direct selection on the visual keyboard, mapped-key highlights and keycap styling.
+- Show equivalent-DPI presets as buttons, separate hardware reference from target sensitivity, and flush target changes before reapplying.
+- Display applied sensitivity only after verifying driver properties, including the global compatibility path.
+- Add regression tests for verified pointer status and IPC validation.
+- Show macOS-reported Bluetooth battery percentages with cached, on-demand UI queries.
+- Remove decorative arrows from mapping rows and use compact native keycaps.
+
+## 1.0 — Interface nativa e controles de entrada
+
+Permissões acessíveis após autorização, janela nativa com os dois acessos, teclado visual clicável, teclas mapeadas destacadas e controles de DPI mais claros. A confirmação de sensibilidade depende da leitura do driver. O valor de referência fica separado do valor que altera a velocidade.
+
+Percentual de bateria Bluetooth quando informado pelo macOS, com cache e atualização sob demanda. Setas decorativas removidas dos mapeamentos.
+
 ## 1.0.0 — Pointer sensitivity update
 
 - Add equivalent-DPI presets and custom values based on an explicit mouse DPI reference.

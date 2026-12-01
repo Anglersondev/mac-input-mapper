@@ -10,7 +10,7 @@ Personalize botões do mouse, remapeie teclas, ative a rolagem suave e controle 
 
 **[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
 
-**Versão atual — 1.0.0.** Esta versão usa assinatura ad hoc e ainda não foi notarizada. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
+**Versão atual — 1.0.** Esta versão usa assinatura ad hoc e ainda não foi notarizada. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
 
 ![Ajustes nativos do Mac Input Mapper com mapeamento de botões e um mouse Bluetooth conectado](docs/media/mouse.png)
 
@@ -36,6 +36,7 @@ Use o app para criar atalhos do dia a dia, dar ações diferentes ao mesmo botã
 | Ações do sistema e de janelas | Capturas de tela, mídia, volume, navegação entre mesas e organização de janelas |
 | Uso em segundo plano | Inicie o Helper no login e escolha se o ícone aparece na barra de menus |
 | Idiomas | English e Português (Brasil) |
+| Bateria dos dispositivos | Percentuais Bluetooth informados pelo macOS, com cache e atualização sob demanda |
 
 ## Personalização do mouse
 
@@ -45,13 +46,13 @@ Você pode configurar um botão lateral para Voltar ou Avançar, usar o botão d
 
 ## Remapeamento de teclado e atalhos
 
-Abra **Teclado** e use **Gravar tecla** ou escolha uma entrada no teclado visual. Atribua uma tecla, atalho ou ação compatível, ative o app e teste no programa em que deseja usar o mapeamento.
+Abra **Teclado** e clique em uma tecla do teclado visual para abrir o catálogo de ações. As teclas mapeadas ficam destacadas. Use **Gravar atalho** para combinações ou outro layout físico, escolha a ação e teste no programa em que deseja usar o mapeamento.
 
 O catálogo inclui captura de tela, reprodução de mídia, volume, bloqueio de tela, atalhos do navegador, organização de janelas, abertura de app ou URL e inserção de textos cadastrados por você. A busca permite encontrar uma ação pelo nome.
 
 As regras globais seguem o sinal de entrada. Teclados que enviam o mesmo sinal compartilham esse mapeamento. O remapeamento de modificadores isolados fica fora do conjunto de entradas compatíveis desta candidata. Confira a [compatibilidade](#dispositivos-e-compatibilidade) antes de escolher um uso dependente de hardware específico.
 
-![Ajustes de teclado do Mac Input Mapper com teclado visual e uma regra de captura na tecla F9](docs/media/keyboard.png)
+![Ajustes nativos de teclado do Mac Input Mapper com teclas clicáveis e mapeamentos destacados](docs/media/keyboard.png)
 
 ### Capturas de tela no Pebble K380s
 
@@ -61,7 +62,11 @@ As ações enviam o atalho nativo de captura do macOS. As opções do sistema de
 
 ## Rolagem suave e aceleração do mouse
 
-A build 9 da versão 1.0 acrescenta predefinições e um valor personalizado de DPI equivalente em **Ponteiro**. Informe o DPI físico escolhido no mouse, desative a aceleração e selecione a sensibilidade desejada. A escala por software vai de um quarto a quatro vezes a referência informada. Um aviso identifica quando o app está pausado, e **Reaplicar ajustes** tenta aplicar novamente os valores atuais ao driver.
+Em **Ponteiro**, preencha **DPI físico de referência** e escolha uma predefinição de DPI equivalente ou informe um valor personalizado e clique em **Aplicar**. Os botões de velocidade e o controle deslizante permitem ajuste direto de 0,25× a 4×. A mensagem **Aplicado ao mouse** aparece após o Helper conferir as propriedades do driver para a velocidade selecionada. **Reaplicar** tenta aplicar os ajustes atuais novamente.
+
+A referência descreve o DPI já selecionado fisicamente no mouse. Editá-la atualiza os valores de DPI equivalente exibidos, mantendo a velocidade atual. Escolha uma predefinição ou aplique um valor desejado para mudar a velocidade. A sensibilidade constante em DPI equivalente usa aceleração desligada.
+
+![Ajustes de ponteiro do Mac Input Mapper com predefinições de DPI por software, valor personalizado e confirmação do driver](docs/media/pointer.png)
 
 Em **Rolagem**, ajuste a velocidade, a direção e a suavização da rodinha. Em **Ponteiro**, configure a velocidade e a aceleração. O rastreamento linear depende de o driver aceitar os controles necessários.
 
@@ -95,7 +100,7 @@ Deixe um remapeador ativo durante os testes para evitar ações duplicadas. A [p
 | Monitoração de Entrada | Usada por botões compatíveis que enviam sinais de teclado, mídia ou HID |
 | Itens de Início | Inicia o Helper no login quando você ativa a inicialização automática |
 
-Use **Permissões** no app para conferir o estado atual. As ações comuns de captura usam atalhos de teclado do macOS. Os detalhes sobre tratamento de dados estão em [Privacidade](PRIVACY.md).
+**Permissões** fica disponível no topo do app, inclusive após a autorização. A janela mantém os dois botões **Abrir Ajustes** acessíveis. O macOS pode permitir leitura HID pela Acessibilidade sem mostrar uma entrada separada em Monitoração de Entrada. Se precisar da aprovação separada e o Helper estiver ausente, use **Mostrar Helper** e adicione esse app pelo botão + de Monitoração de Entrada. As ações comuns de captura usam atalhos de teclado do macOS. Os detalhes sobre tratamento de dados estão em [Privacidade](PRIVACY.md).
 
 ## Requisitos do sistema
 
@@ -109,6 +114,8 @@ Use **Permissões** no app para conferir o estado atual. As ações comuns de ca
 O alvo mínimo de compilação é macOS 13. A CI compila e testa no macOS 15 em Apple silicon e Intel. Os testes físicos e a execução em macOS 13 fazem parte dos critérios para o lançamento estável.
 
 ## Dispositivos e compatibilidade
+
+O resumo do dispositivo mostra a bateria Bluetooth quando o macOS informa o percentual. A leitura fica em cache por cinco minutos e pode ser atualizada manualmente com os ajustes abertos. A consulta roda fora da thread da interface. O Helper não monitora a bateria continuamente. A verificação local retornou 100% para o Pebble K380s e nenhum valor para o UGREEN BLE Mouse. Quando o sistema não informa o valor, o app mostra **Bateria indisponível**.
 
 O Mac Input Mapper trata cliques comuns, sinais de teclado e entradas HID compatíveis pelas interfaces do macOS. Durante a auditoria local, a detecção reconheceu um Logitech Pebble K380s e um UGREEN BLE Mouse.
 
@@ -124,9 +131,9 @@ A candidata acrescenta autenticação do código no IPC, transações serializad
 
 ## Estado da validação
 
-A build auditada passou em **147 testes XCTest em cada runner da CI, Apple silicon e Intel**, com compilação Universal e empacotamento em ambos. Os resultados estão na [execução registrada da CI](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46672290721).
+A suíte atual cobre entradas, recuperação de configurações, gravações concorrentes, conversão de DPI equivalente, confirmação do ponteiro e leitura de bateria. O GitHub Actions executa XCTest, compilação Universal e empacotamento em Intel e Apple silicon. [Consulte os resultados do código atual](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46704078312).
 
-O app e o Helper também foram abertos em um Mac Apple silicon, e o ZIP Universal foi verificado após extração. Medições durante entrada ativa, capturas físicas repetidas, velocidade após sair e entrar na sessão e a matriz completa de dispositivos ainda precisam ser concluídos nesta versão. Consulte os [critérios de lançamento](docs/RELEASE.md).
+A interface nativa foi conferida em um Mac Apple silicon. Selecionar 3200 DPI equivalente com referência de 1600 aplicou velocidade 2× e a resolução esperada no driver. Selecionar 1600 restaurou 1×. A autorização da atualização e o teste físico de atalhos serão concluídos pelo usuário após a instalação manual. Medições durante entrada ativa, logout/login e a matriz completa de dispositivos continuam nos [critérios de lançamento](docs/RELEASE.md).
 
 ## Comparação de ferramentas de mouse e teclado para Mac
 

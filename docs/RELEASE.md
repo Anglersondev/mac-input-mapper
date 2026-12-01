@@ -2,9 +2,9 @@
 
 ## Current release
 
-**[Mac Input Mapper 1.0, build 9](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** is available with a Universal ZIP and SHA-256 checksum. It includes equivalent-DPI controls and pointer reapplication. The package uses ad-hoc signing and has not been notarized. Review macOS security prompts before installation.
+**[Mac Input Mapper 1.0](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** includes permanent access to permissions, a clickable visual keyboard, equivalent-DPI controls, verified pointer feedback and macOS-reported Bluetooth battery percentages. A Universal ZIP and SHA-256 checksum accompany the release. The package uses ad-hoc signing and has not been notarized.
 
-Intel CI ran 154 XCTest tests with zero failures, followed by Universal compilation and packaging. The local Apple silicon assertions adapter ran 154 checks with zero failures. Apple silicon CI was queued at publication. [View current CI results](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46695711620).
+The workflow runs XCTest, Universal compilation and packaging on both architectures. [View current CI results](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46704078312).
 
 The maintainer approved publishing Mac Input Mapper 1.0.0 as the latest release before completing the checks below. The package uses ad-hoc signing and has not been notarized. The historical Mouse Mapper Mac commit is tagged `mouse-mapper-mac-v1.0.0`.
 
@@ -38,6 +38,6 @@ Set `SIGN_IDENTITY` to a valid Developer ID Application identity. Build with `UN
 
 ## Português (Brasil)
 
-A versão [1.0, build 9](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0) está publicada com DPI equivalente, reaplicação do ponteiro, ZIP Universal e checksum SHA-256. Usa assinatura ad hoc. A notarização e a validação física completa permanecem pendentes. As releases anteriores foram removidas a pedido do desenvolvedor.
+A versão [1.0](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0) reúne acesso permanente às permissões, teclado visual clicável, DPI equivalente, confirmação do ponteiro e bateria Bluetooth quando informada pelo macOS. O pacote Universal usa assinatura ad hoc. A notarização e a validação física completa permanecem pendentes. A autorização e a instalação desta atualização ficam a cargo do usuário.
 
 A matriz acima registra os testes de hardware, retomada de sessão, consumo e distribuição que ainda precisam ser concluídos.
