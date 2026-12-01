@@ -6,9 +6,7 @@
 
 Personalize botões do mouse, remapeie teclas, ative a rolagem suave e controle a aceleração do ponteiro. Gratuito, leve e de código aberto para macOS.
 
-[![Compilação e testes no macOS](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml/badge.svg)](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml)
-[![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![macOS 13 ou posterior](https://img.shields.io/badge/macOS-13%2B-blue.svg)](#requisitos-do-sistema)
+[![Compilação e testes no macOS](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml/badge.svg)](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml) [![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![macOS 13 ou posterior](https://img.shields.io/badge/macOS-13%2B-blue.svg)](#requisitos-do-sistema)
 
 **[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0-rc.1)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
 
