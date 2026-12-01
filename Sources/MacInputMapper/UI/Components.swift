@@ -59,29 +59,49 @@ struct MappingSection: View {
 struct DeviceSummary: View {
     let devices: [DetectedDevice]
     let symbol: String
+    @State private var batteries: [String: Int] = [:]
+    @State private var refreshing = false
 
     var body: some View {
         if !devices.isEmpty {
-            HStack(spacing: 7) {
-                Image(systemName: symbol)
-                    .foregroundStyle(pulsoAccent)
-                    .accessibilityHidden(true)
-                Text(devices.map(\.name).joined(separator: ", "))
-                    .lineLimit(1)
-                    .fontWeight(.medium)
-                Spacer(minLength: 8)
-                let bluetooth = devices.allSatisfy { $0.transport.localizedCaseInsensitiveContains("bluetooth") }
-                if bluetooth {
-                    Text("Bluetooth")
-                        .foregroundStyle(.secondary)
+            VStack(spacing: 8) {
+                ForEach(devices, id: \.self) { device in
+                    HStack(spacing: 8) {
+                        Image(systemName: symbol).foregroundStyle(pulsoAccent).accessibilityHidden(true)
+                        Text(device.name).lineLimit(1).fontWeight(.medium)
+                        Spacer(minLength: 8)
+                        if device.transport.localizedCaseInsensitiveContains("bluetooth") {
+                            if let percent = batteries[device.name] {
+                                Label("\(percent)%", systemImage: percent <= 20 ? "battery.25percent" : "battery.100percent")
+                                    .monospacedDigit()
+                                    .foregroundStyle(percent <= 20 ? Color.orange : Color.secondary)
+                                    .accessibilityLabel(L("Bateria de \(device.name): \(percent)%", "\(device.name) battery: \(percent)%"))
+                            } else {
+                                Text(L("Bateria indisponível", "Battery unavailable")).foregroundStyle(.secondary)
+                            }
+                            Button(L("Atualizar", "Refresh")) {
+                                Task { await updateBattery(refresh: true) }
+                            }
+                            .buttonStyle(.link).disabled(refreshing)
+                        } else {
+                            Text(device.transport).foregroundStyle(.secondary)
+                        }
+                    }
                 }
             }
             .font(.callout)
-            .padding(.horizontal, 11)
-            .frame(minHeight: 32)
+            .padding(.horizontal, 12).padding(.vertical, 10)
             .background(pulsoPanel, in: RoundedRectangle(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(pulsoLine))
+            .task(id: devices) { await updateBattery() }
         }
+    }
+
+    @MainActor private func updateBattery(refresh: Bool = false) async {
+        guard devices.contains(where: { $0.transport.localizedCaseInsensitiveContains("bluetooth") }) else { return }
+        refreshing = true
+        batteries = await DeviceBatteryReader.shared.read(refresh: refresh)
+        refreshing = false
     }
 }
 

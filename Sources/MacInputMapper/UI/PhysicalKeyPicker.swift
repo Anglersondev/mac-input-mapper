@@ -25,8 +25,9 @@ struct PhysicalKeyboard: View {
                             Button {
                                 select(trigger)
                             } label: {
-                                Text(trigger.title)
+                                Text(keycap(code, title: trigger.title))
                                     .font(.system(size: 12, weight: exists ? .semibold : .medium, design: .monospaced))
+                                    .lineLimit(1).minimumScaleFactor(0.7)
                                     .foregroundStyle(exists ? pulsoAccent : Color.primary)
                                     .frame(maxWidth: .infinity, minHeight: 31)
                                     .background(exists ? pulsoSelection : Color(nsColor: .controlBackgroundColor),
@@ -40,5 +41,16 @@ struct PhysicalKeyboard: View {
                     }
                 }
             }
+    }
+
+    private func keycap(_ code: UInt16, title: String) -> String {
+        switch code {
+        case 49: return "␣"
+        case 115: return "↖"
+        case 119: return "↘"
+        case 116: return "⇞"
+        case 121: return "⇟"
+        default: return title
+        }
     }
 }

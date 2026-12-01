@@ -9,9 +9,10 @@ struct AboutPage: View {
     private let donation = URL(string: "https://pixgg.com/Anglerson")!
 
     private var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "MacInputMapperReleaseLabel") as? String
+        let value = Bundle.main.object(forInfoDictionaryKey: "MacInputMapperReleaseLabel") as? String
             ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
             ?? "dev"
+        return value == "1.0.0" ? "1.0" : value
     }
 
     var body: some View {

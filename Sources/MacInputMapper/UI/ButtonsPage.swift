@@ -85,9 +85,6 @@ struct TriggerCard: View {
                     Text(rowTitle(.click)).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 12)
-                if trigger.isKeyboard {
-                    Image(systemName: "arrow.right").foregroundStyle(.tertiary).accessibilityHidden(true)
-                }
                 ActionMenu(trigger: trigger, kind: .click, profile: profile)
                 if profile == nil {
                     Menu {
@@ -167,9 +164,6 @@ struct ActionMenu: View {
                     .foregroundStyle(.secondary)
                 Text(current?.title ?? defaultTitle)
                     .lineLimit(1)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 8, weight: .semibold))
-                    .foregroundStyle(.secondary)
             }
             .padding(.horizontal, 2)
         }
