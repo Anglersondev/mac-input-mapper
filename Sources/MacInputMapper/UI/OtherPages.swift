@@ -108,8 +108,8 @@ struct DiagnosticsPage: View {
     @EnvironmentObject var core: HelperLink
 
     var body: some View {
-        PageHeader(title: L("O que o mouse envia", "What the mouse sends"),
-                   subtitle: L("Aperte os botões do mouse e veja como cada um chega ao Mac.", "Press your mouse buttons and see how each one reaches the Mac."))
+        PageHeader(title: L("Sinais de entrada", "Input signals"),
+                   subtitle: L("Aperte um botão do mouse ou uma tecla especial e veja o sinal recebido.", "Press a mouse button or a special keyboard key to see its signal."))
         Card {
             Text(L("Mouses conectados", "Connected mice")).font(.headline)
             if core.devices.isEmpty {
@@ -138,7 +138,7 @@ struct DiagnosticsPage: View {
                 Button(L("Limpar", "Clear")) { core.clearLog() }
             }
             if core.log.isEmpty {
-                Text(L("Aperte um botão do mouse…", "Press a mouse button…")).foregroundStyle(.secondary)
+                Text(L("Aperte um botão do mouse ou uma tecla especial…", "Press a mouse button or a special key…")).foregroundStyle(.secondary)
             }
             ForEach(core.log.reversed()) { line in
                 Text(line.text)

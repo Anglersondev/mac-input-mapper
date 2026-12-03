@@ -5,7 +5,7 @@ import SwiftUI
 struct PointerPage: View {
     @EnvironmentObject private var core: HelperLink
     @EnvironmentObject private var store: ConfigStore
-    @State private var devices: [DetectedDevice] = []
+    @ViewState private var devices: [DetectedDevice] = []
 
     private var multiplier: Double {
         PointerSettings.multiplier(forSpeed: store.config.pointer.speed)
@@ -116,10 +116,10 @@ struct PointerPage: View {
 private struct PointerDPISettings: View {
     @EnvironmentObject private var core: HelperLink
     @EnvironmentObject private var store: ConfigStore
-    @State private var reference = ""
-    @State private var target = ""
-    @State private var error: String?
-    @State private var showReference = false
+    @ViewState private var reference = ""
+    @ViewState private var target = ""
+    @ViewState private var error: String?
+    @ViewState private var showReference = false
     private let presets = [800, 1200, 1600, 2400, 3200, 6400]
 
     var body: some View {

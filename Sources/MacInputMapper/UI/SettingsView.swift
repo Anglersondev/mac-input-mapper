@@ -20,8 +20,8 @@ let pulsoSelection = appearanceColor(light: 0xEDF1F6, dark: 0x303C50)
 struct SettingsView: View {
     @EnvironmentObject var core: HelperLink
     @EnvironmentObject var store: ConfigStore
-    @State private var page: Page = .keyboard
-    @State private var showPermissions = false
+    @ViewState private var page: Page = .keyboard
+    @ViewState private var showPermissions = false
 
     enum Page: String, CaseIterable, Identifiable {
         case keyboard, mouse, pointer, scroll, apps, diagnostics, general, about
@@ -91,8 +91,9 @@ struct SettingsView: View {
         HStack(spacing: 9) {
             Image(systemName: "lock.shield").foregroundStyle(pulsoAccent)
             Text(!core.connected ? L("Conectando ao Helper…", "Connecting to helper…")
-                 : (!core.status.accessibility ? L("Autorize a Acessibilidade para usar os mapeamentos", "Allow Accessibility to use mappings")
-                    : (!core.status.inputMonitoring ? L("Confira o acesso aos botões especiais do mouse", "Review access for special mouse buttons")
+                 : (!core.status.running ? L("Autorize o Helper para usar os mapeamentos", "Allow the helper to use mappings")
+                    : (!PermissionSettings.Pane.inputMonitoring.isReady(core.status)
+                       ? L("Confira o acesso às teclas e aos botões especiais", "Review access for special keys and buttons")
                        : L("Permissões de mouse e teclado", "Mouse and keyboard permissions"))))
                 .font(.callout)
             Spacer()

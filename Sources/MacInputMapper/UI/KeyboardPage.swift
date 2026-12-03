@@ -4,23 +4,24 @@ import SwiftUI
 struct KeyboardPage: View {
     @EnvironmentObject private var core: HelperLink
     @EnvironmentObject private var store: ConfigStore
-    @State private var selected: Trigger?
-    @State private var recording = false
-    @State private var showKeyboard = true
-    @State private var editing: Trigger?
-    @State private var devices: [DetectedDevice] = []
+    @ViewState private var recording = false
+    @ViewState private var showKeyboard = true
+    @ViewState private var editing: Trigger?
+    @ViewState private var devices: [DetectedDevice] = []
+    @ViewState private var recordingKey: SpecialKey?
+    @ViewState private var showFunctionKeys = false
 
     private var triggers: [Trigger] { store.config.triggers.filter(\.isKeyboard) }
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
             PageHeader(title: L("Teclado", "Keyboard"),
-                       subtitle: L("Escolha uma tecla. Dê a ela uma nova ação.", "Choose a key. Give it a new action."))
+                       subtitle: L("Detecte a tecla real e escolha sua ação global.", "Detect the actual key and choose its global action."))
             Spacer()
             Button {
                 learn(screenshot: false)
             } label: {
-                Label(recording ? L("Gravando…", "Recording…") : L("Gravar atalho", "Record shortcut"), systemImage: "record.circle")
+                Label(recording ? L("Detectando…", "Detecting…") : L("Detectar tecla", "Detect key"), systemImage: "record.circle")
             }
             .buttonStyle(.borderedProminent)
             .disabled(!core.running || recording)
@@ -43,12 +44,37 @@ struct KeyboardPage: View {
         .onAppear { devices = DetectedDevice.read(usage: 6) }
         DeviceSummary(devices: devices, symbol: "keyboard")
         Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(L("Teclas especiais", "Special keys")).font(.headline)
+                Text(L("Clique no ícone e pressione a tecla correspondente no seu teclado, sem Fn. O app grava o sinal real, mesmo com outro aplicativo em foco.",
+                       "Click an icon and press that key on your keyboard, without Fn. The app records its actual signal, even while another app has focus."))
+                    .font(.callout).foregroundStyle(.secondary)
+                SpecialKeysRow { key in learn(screenshot: false, specialKey: key) }
+                    .disabled(!core.running || recording)
+                Label(L("Global: funciona em todos os aplicativos. Use Por app para definir exceções.",
+                        "Global: works across applications. Use Per app to set exceptions."), systemImage: "globe")
+                    .font(.caption).foregroundStyle(.secondary)
+                if !core.status.specialKeysReady {
+                    Text(L("Para ler os sinais especiais do teclado, permita Monitoramento de Entrada ao Helper nos Ajustes do Sistema.",
+                           "To read special keyboard signals, allow Input Monitoring for the helper in System Settings."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                if devices.contains(where: { $0.vendor == 0x046D && $0.product == 0xB377 }) {
+                    Text(L("Pebble K380s: Fn + Esc alterna entre ícones e F1–F12. Os botões 1/2/3 (Easy-Switch) trocam a conexão do teclado e não são teclas de ação remapeáveis.",
+                           "Pebble K380s: Fn + Esc switches between icons and F1–F12. The 1/2/3 buttons (Easy-Switch) change the keyboard connection and are not remappable action keys."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        Card {
             DisclosureGroup(L("Teclado visual", "Visual keyboard"), isExpanded: $showKeyboard) {
                 VStack(alignment: .leading, spacing: 12) {
-                    PhysicalKeyboard(mapped: triggers) { trigger in editing = trigger }
+                    Toggle(L("Mostrar F1–F12", "Show F1–F12"), isOn: $showFunctionKeys)
+                        .font(.caption)
+                    PhysicalKeyboard(mapped: triggers, showFunctionKeys: showFunctionKeys) { trigger in editing = trigger }
                         .disabled(recording)
-                    Text(L("Clique em uma tecla para configurar. Para ABNT2, ISO ou combinações, use Gravar atalho.",
-                           "Click a key to configure it. For ABNT2, ISO or key combinations, use Record shortcut."))
+                    Text(L("Clique em uma tecla para configurar. Para ABNT2, ISO, teclas especiais ou combinações, use Detectar tecla.",
+                           "Click a key to configure it. For ABNT2, ISO, special keys or combinations, use Detect key."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 .padding(.top, 12)
@@ -60,7 +86,6 @@ struct KeyboardPage: View {
                 ActionPicker(current: store.action(trigger, .click), defaultTitle: L("Padrão do sistema", "System default")) { action in
                     store.addTrigger(trigger)
                     store.setAction(action, trigger, .click)
-                    selected = trigger
                     editing = nil
                 } cancel: {
                     editing = nil
@@ -69,8 +94,9 @@ struct KeyboardPage: View {
         }
         if recording {
             Card {
-                SettingRow(title: L("Pressione uma tecla ou atalho", "Press a key or shortcut"),
-                           detail: L("A gravação termina após 30 segundos.", "Recording ends after 30 seconds."),
+                SettingRow(title: recordingKey.map { L("Pressione \($0.title)", "Press \($0.title)") }
+                            ?? L("Pressione uma tecla ou atalho", "Press a key or shortcut"),
+                           detail: L("Mude de aplicativo com o mouse para não gravar o atalho de troca. A gravação termina após 30 segundos.", "Switch apps with the mouse to avoid recording the switching shortcut. Recording ends after 30 seconds."),
                            symbol: "keyboard.badge.ellipsis") {
                     Button(L("Cancelar", "Cancel"), action: core.cancelLearning)
                 }
@@ -91,17 +117,14 @@ struct KeyboardPage: View {
                 TriggerCard(trigger: trigger, profile: nil)
             }
         }
-        if selected == .key(code: 101, modifiers: 0) || devices.contains(where: { $0.vendor == 0x046D && $0.product == 0xB377 }) {
-            Text(L("No Pebble K380s, use Fn + câmera para gerar F9 no modo de ações.",
-                   "On Pebble K380s, use Fn + camera to send F9 in action mode."))
-                .font(.caption).foregroundStyle(.secondary)
-        }
     }
 
-    private func learn(screenshot: Bool) {
+    private func learn(screenshot: Bool, specialKey: SpecialKey? = nil) {
+        recordingKey = specialKey
         recording = true
         core.startLearning(keyboard: true) { trigger in
             add(trigger, screenshot: screenshot)
+            if let specialKey { store.label(specialKey, for: trigger) }
             if !screenshot { editing = trigger }
             recording = false
         }
@@ -110,6 +133,5 @@ struct KeyboardPage: View {
     private func add(_ trigger: Trigger, screenshot: Bool) {
         store.addTrigger(trigger)
         if screenshot { store.setAction(.screenshotRegion, trigger, .click) }
-        selected = trigger
     }
 }

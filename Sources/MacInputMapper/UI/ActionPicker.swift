@@ -10,9 +10,9 @@ struct ActionPicker: View {
     let cancel: () -> Void
 
     private enum Input { case shortcut, url, text }
-    @State private var query = ""
-    @State private var input: Input?
-    @State private var content = ""
+    @ViewState private var query = ""
+    @ViewState private var input: Input?
+    @ViewState private var content = ""
 
     var body: some View {
         Group {

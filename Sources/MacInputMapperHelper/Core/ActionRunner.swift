@@ -56,6 +56,22 @@ enum ActionRunner {
         case .button(let n): mouseClick(button: n)
         case .key(let code, let flags): key(code, CGEventFlags(rawValue: flags))
         case .media(let code): mediaKey(code)
+        case .keyboardHID(Trigger.consumerPage, let usage):
+            if let type = KeyNames.mediaKeyType(forConsumerUsage: usage) { mediaKey(type) }
+            else {
+                switch usage {
+                case 0x65: perform(.screenshotRegion)
+                case 0x221: key(49, .maskCommand)
+                case 0x224: perform(.back)
+                case 0x225: perform(.forward)
+                case 0x29D: key(49, [.maskControl, .maskCommand])
+                case 0x29F: perform(.missionControl)
+                case 0x2A0: perform(.showDesktop)
+                case 0x2A2: perform(.launchpad)
+                default: break
+                }
+            }
+        case .keyboardHID: break
         case .hid(Trigger.consumerPage, 0x224): perform(.back)
         case .hid(Trigger.consumerPage, 0x225): perform(.forward)
         case .hid(Trigger.consumerPage, let usage):

@@ -59,8 +59,8 @@ struct MappingSection: View {
 struct DeviceSummary: View {
     let devices: [DetectedDevice]
     let symbol: String
-    @State private var batteries: [String: Int] = [:]
-    @State private var refreshing = false
+    @ViewState private var batteries: [String: Int] = [:]
+    @ViewState private var refreshing = false
 
     var body: some View {
         if !devices.isEmpty {
@@ -188,31 +188,35 @@ struct PermissionBanner: View {
                     .foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L("Permissões do mouse e teclado", "Mouse and keyboard permissions")).font(.headline)
-                    Text(L("Autorize “Mac Input Mapper Helper” nos Ajustes do Sistema. Você pode revisar os dois acessos aqui a qualquer momento.", "Allow “Mac Input Mapper Helper” in System Settings. You can review both permissions here at any time."))
+                    Text(L("Autorize o Mac Input Mapper Helper desta versão nos Ajustes do Sistema.",
+                           "Allow the Mac Input Mapper Helper from this version in System Settings."))
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
             }
             Divider()
-            if PermissionSettings.usesDeviceControlPanel {
-                row(L("Controle do Dispositivo e Acesso a Dados", "Device Control and Data Access"),
-                    L("Autorize o Helper neste painel para interceptar os cliques e ler os sinais do mouse.",
-                      "Allow the helper in this pane to intercept clicks and read mouse signals."),
-                    granted: core.status.accessibility && core.status.inputMonitoring,
-                    ready: core.status.running && core.status.hidReady, command: .openDeviceControl)
-            } else {
-                row(L("Acessibilidade", "Accessibility"), L("Para interceptar cliques e executar ações.", "To intercept clicks and run actions."),
-                    granted: core.status.accessibility, ready: core.status.running, command: .requestAccessibility)
-                row(L("Monitoração de Entrada", "Input Monitoring"), L("Para ler mouses que mandam o botão lateral como tecla.", "To read mice that send side buttons as keys."),
-                    granted: core.status.inputMonitoring, ready: core.status.hidReady, command: .requestInputMonitoring)
-            }
+            row(.remapping, detail: L("Permite remapear teclas e botões.", "Lets the helper remap keys and buttons."))
+            row(.inputMonitoring, detail: L("Permite detectar sinais especiais do teclado e do mouse.",
+                                             "Lets the helper detect special keyboard and mouse signals."))
             HStack {
                 Button(L("Mostrar Helper", "Show Helper"), action: core.revealHelper)
+                    .disabled(!core.hasEmbeddedHelper)
+                Button(L("Copiar caminho", "Copy path"), action: core.copyHelperPath)
+                    .disabled(!core.hasEmbeddedHelper)
                 Button(L("Reiniciar Helper", "Restart Helper"), action: core.restartHelper)
+                    .disabled(core.preparingPermission || core.restarting)
             }
-            Text(L("Se o Helper estiver ausente na Monitoração de Entrada, clique em Mostrar Helper e adicione o arquivo pelo botão + desse painel. O macOS também pode permitir a leitura pela Acessibilidade.",
-                   "If the helper is missing from Input Monitoring, click Show Helper and add the file using the + button in that pane. macOS may also allow reading through Accessibility."))
+            Text(L("Em Autorizar Helper, o app tenta limpar o registro anterior desse acesso e abre o painel correto. Nos Ajustes, use Adicionar (+) e confirme com Touch ID ou senha se o macOS pedir. No seletor de arquivos, use ⇧⌘G para colar o caminho do Helper.",
+                   "Allow helper attempts to clear its previous decision for that access and opens the right pane. In Settings, choose Add (+) and confirm with Touch ID or your password if prompted. In the file picker, press ⇧⌘G to paste the helper’s path."))
                 .font(.callout).foregroundStyle(.secondary)
+            if PermissionSettings.remappingPanel == .protectionOverride {
+                Text(L("Ao limitar o controle a aplicativos específicos, o macOS pode restringir o remapeamento global.",
+                       "Limiting control to specific applications can restrict global remapping."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if let problem = core.permissionProblem {
+                Text(problem).font(.callout).foregroundStyle(.secondary)
+            }
             if let error = core.status.hidError {
                 Text(L("O macOS autorizou a entrada, mas o leitor HID falhou (\(error)).", "macOS allowed input, but the HID reader failed (\(error))."))
                     .font(.caption)
@@ -221,8 +225,11 @@ struct PermissionBanner: View {
         }
     }
 
-    private func row(_ title: String, _ detail: String, granted: Bool, ready: Bool, command: IPC.Command) -> some View {
-        SettingRow(title: title, detail: detail, symbol: ready ? "checkmark.circle.fill" : "circle") {
+    private func row(_ pane: PermissionSettings.Pane, detail: String) -> some View {
+        let granted = core.connected && pane.isAuthorized(core.status)
+        let ready = core.connected && pane.isReady(core.status)
+        let button = granted || ready ? L("Abrir Ajustes", "Open Settings") : L("Autorizar Helper", "Allow helper")
+        return SettingRow(title: pane.title, detail: detail, symbol: ready ? "checkmark.circle.fill" : "circle") {
             if ready {
                 Text(L("Ativo", "Active")).foregroundStyle(.green)
             } else if granted {
@@ -230,8 +237,10 @@ struct PermissionBanner: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Button(L("Abrir Ajustes", "Open Settings")) { core.openPermissionSettings(command) }
+            Button(button) { core.openPermissionSettings(pane) }
                 .buttonStyle(.bordered)
+                .accessibilityLabel("\(button) · \(pane.title)")
+                .disabled(core.preparingPermission)
         }
     }
 }

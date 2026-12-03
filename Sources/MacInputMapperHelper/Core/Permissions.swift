@@ -1,46 +1,35 @@
-import AppKit
 import ApplicationServices
 import IOKit.hid
 import MacInputMapperShared
 
 enum Permissions {
     /// Necessária para interceptar cliques e gerar eventos.
-    static var accessibility: Bool { AXIsProcessTrusted() }
-
-    /// Necessária para ler o sinal cru de mouses que se apresentam também como teclado.
-    static var inputMonitoring: Bool {
-        IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted
+    static var remapping: Bool {
+        if CGPreflightPostEventAccess() { return true }
+        // No macOS 27.3, Acessibilidade e PostEvent estão em painéis diferentes.
+        return PermissionSettings.remappingPanel != .protectionOverride && windowAccess
     }
 
-    static func requestAccessibility() {
-        guard !PermissionSettings.usesDeviceControlPanel else {
-            openDeviceControl()
-            return
+    static var windowAccess: Bool { AXIsProcessTrusted() }
+
+    /// Necessária para ler os sinais especiais de mouses e teclados.
+    static var inputMonitoring: Bool {
+        IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted
+            || CGPreflightListenEventAccess()
+    }
+
+    static func requestRemapping() {
+        guard !remapping else { return }
+        if PermissionSettings.remappingPanel == .accessibility {
+            let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+            _ = AXIsProcessTrustedWithOptions(options)
+        } else {
+            _ = CGRequestPostEventAccess()
         }
-        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
-        open("Privacy_Accessibility")
     }
 
     static func requestInputMonitoring() {
-        guard !PermissionSettings.usesDeviceControlPanel else {
-            openDeviceControl()
-            return
-        }
-        _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)
-        open("Privacy_ListenEvent")
-    }
-
-    static func openDeviceControl() {
-        // Mesmo identificador de navegação, com outro nome na interface do macOS.
-        open("Privacy_Accessibility")
-    }
-
-    private static func open(_ pane: String) {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(pane)"),
-           NSWorkspace.shared.open(url) { return }
-        if let fallback = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") {
-            NSWorkspace.shared.open(fallback)
-        }
+        guard !inputMonitoring else { return }
+        _ = CGRequestListenEventAccess()
     }
 }

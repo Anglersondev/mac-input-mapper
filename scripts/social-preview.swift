@@ -23,7 +23,7 @@ icon.draw(in: NSRect(x: 57, y: 451, width: 105, height: 105))
 text("Mac Input Mapper", 64, 353, 49, .bold, ink)
 text("Free Mouse & Keyboard", 66, 288, 27, .semibold, ink)
 text("Remapper for Mac", 66, 254, 27, .semibold, ink)
-text("One app. Full control.", 66, 178, 23, .medium, accent)
+text("Global shortcuts · Special keys", 66, 178, 23, .medium, accent)
 text("Free  ·  Lightweight  ·  Open Source", 66, 87, 17, .medium, ink)
 let screenshot = NSImage(contentsOfFile: "docs/media/mouse.png")!
 let frame = NSRect(x: 570, y: 79, width: 646, height: 462)

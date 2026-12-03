@@ -2,15 +2,13 @@
 
 # Mac Input Mapper – Remapeador grátis de mouse e teclado para Mac
 
-**Um app. Controle total.**
-
-Personalize botões do mouse, remapeie teclas, ative a rolagem suave e controle a aceleração do ponteiro. Gratuito, leve e de código aberto para macOS.
+Remapeie botões do mouse e teclas especiais no macOS. Crie atalhos globais, configure perfis por aplicativo e ajuste a rolagem e o ponteiro em um app nativo, grátis e de código aberto.
 
 [![Compilação e testes no macOS](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml/badge.svg)](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml) [![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![macOS 13 ou posterior](https://img.shields.io/badge/macOS-13%2B-blue.svg)](#requisitos-do-sistema)
 
 **[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
 
-**Versão atual — 1.0.** Esta versão usa assinatura ad hoc e ainda não foi notarizada. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
+**Versão atual — 1.0.0 (compilação 12).** Esta versão usa assinatura ad hoc e ainda não foi notarizada. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
 
 ![Ajustes nativos do Mac Input Mapper com mapeamento de botões e um mouse Bluetooth conectado](docs/media/mouse.png)
 
@@ -27,7 +25,7 @@ Use o app para criar atalhos do dia a dia, dar ações diferentes ao mesmo botã
 | Recurso | Controles disponíveis |
 | --- | --- |
 | Remapeamento de botões do mouse | Atribua atalhos, ações do sistema e navegação aos botões extras |
-| Remapeamento de teclado | Capture uma tecla física ou combinação e escolha uma ação |
+| Remapeamento de teclado | Detecte uma tecla física, especial ou combinação e atribua uma ação global ou por aplicativo |
 | Atalhos personalizados | Configure combinações de teclado para entradas compatíveis de mouse e teclado |
 | Gestos do mouse | Configure clique duplo, pressão longa e gestos de arrastar |
 | Rolagem suave | Ajuste a fluidez, a velocidade e a direção da rodinha |
@@ -46,7 +44,7 @@ Você pode configurar um botão lateral para Voltar ou Avançar, usar o botão d
 
 ## Remapeamento de teclado e atalhos
 
-Abra **Teclado** e clique em uma tecla do teclado visual para abrir o catálogo de ações. As teclas mapeadas ficam destacadas. Use **Gravar atalho** para combinações ou outro layout físico, escolha a ação e teste no programa em que deseja usar o mapeamento.
+Abra **Teclado** e clique em uma tecla do teclado visual para abrir o catálogo de ações. As teclas mapeadas ficam destacadas. Use **Detectar tecla** para teclas especiais, combinações ou outro layout físico, escolha a ação e teste no programa em que deseja usar o mapeamento.
 
 O catálogo inclui captura de tela, reprodução de mídia, volume, bloqueio de tela, atalhos do navegador, organização de janelas, abertura de app ou URL e inserção de textos cadastrados por você. A busca permite encontrar uma ação pelo nome.
 
@@ -54,11 +52,19 @@ As regras globais seguem o sinal de entrada. Teclados que enviam o mesmo sinal c
 
 ![Ajustes nativos de teclado do Mac Input Mapper com teclas clicáveis e mapeamentos destacados](docs/media/keyboard.png)
 
-### Capturas de tela no Pebble K380s
+### Teclas especiais Logitech e captura global
 
-Em **Teclado › Opções de captura de tela**, escolha **Gravar tecla para captura de região** e pressione a tecla de câmera. Teste capturas repetidas em outro aplicativo. Se o teclado expuser essa tecla como ação proprietária da Logitech, use **Usar F9 para captura de região** e experimente **Fn + câmera**.
+Em **Teclado › Teclas especiais**, clique no ícone (mostrar mesa, buscar, voltar, ditado, emoji, câmera, reprodução ou volume), pressione essa tecla no teclado **sem Fn** e escolha a ação. O app grava o sinal recebido, sem presumir que a câmera seja F9. O nome do ícone fica salvo com a regra e o sinal real aparece como **Detectado**. **Detectar tecla** aceita qualquer tecla ou combinação compatível, sem filtro por marca.
 
-As ações enviam o atalho nativo de captura do macOS. As opções do sistema determinam onde as imagens são salvas. A tecla física de câmera do K380s ainda precisa de validação nesta candidata.
+Volume, reprodução e brilho usam uma identidade de mídia única do macOS, para não disparar duas vezes por HID e Quartz. Códigos estendidos de teclas do macOS também são aceitos na detecção, sem exigir que estejam na tabela ANSI/F1–F12.
+
+O Helper lê as páginas HID Consumer e Consumer do fabricante (`0xFF0C`, anunciada pelo K380s), além de eventos de teclado e mídia do macOS. Letras e números não são lidos pelo novo monitor HID. A gravação pode continuar em outro aplicativo; mude o foco com o mouse para não gravar o atalho usado para trocar de janela.
+
+As regras criadas na aba Teclado são globais, funcionam com os ajustes fechados e podem receber exceções em **Por app**. Teclados que enviam o mesmo sinal compartilham a regra. As entradas HID de mouse continuam independentes das teclas especiais.
+
+No [Pebble Keys 2 K380s](https://support.logi.com/hc/en-us/articles/16170851777047-Getting-Started-Pebble-Keys-2-K380s), **Fn + Esc** alterna entre os ícones e F1–F12. **1/2/3 (Easy-Switch)** trocam o dispositivo Bluetooth; não fazem parte das dez teclas de ação personalizáveis. O app não altera esse comportamento do firmware.
+
+As ações de captura enviam o atalho nativo do macOS e respeitam o destino configurado no sistema. Os sinais proprietários sem equivalente Quartz conhecido podem ser detectados sem que seja possível bloquear a função original. Confira o Diagnóstico e teste a tecla física, repetição, reconexão e perfis antes de depender do mapeamento. A compilação 12 inclui o fluxo atualizado de permissões do macOS.
 
 ## Rolagem suave e aceleração do mouse
 
@@ -76,7 +82,7 @@ O Helper reaplica os ajustes salvos durante sua inicialização, ao retomar a se
 
 1. Baixe **[MacInputMapper-1.0.0.zip](https://github.com/Anglersondev/mac-input-mapper/releases/download/v1.0.0/MacInputMapper-1.0.0.zip)** pela [página da versão](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0).
 2. Extraia o arquivo, mova **Mac Input Mapper.app** para **Aplicativos** e abra-o.
-3. Em **Permissões**, confira o que suas entradas precisam e conceda **Acessibilidade** ao **Mac Input Mapper Helper**.
+3. Em **Permissões**, use **Autorizar Helper** ao lado do acesso necessário e autorize o **Mac Input Mapper Helper** nos Ajustes do Sistema.
 4. Crie um mapeamento em **Mouse** ou **Teclado**. Uma configuração nova começa pausada. Use o botão de reprodução da barra lateral para ativar.
 5. Ative **Geral › Abrir ao ligar o Mac** para iniciar o Helper automaticamente. Autorize em Itens de Início do macOS se o sistema solicitar.
 
@@ -96,11 +102,13 @@ Deixe um remapeador ativo durante os testes para evitar ações duplicadas. A [p
 
 | Permissão | Finalidade |
 | --- | --- |
-| Acessibilidade | Permite ao Helper interceptar entradas mapeadas e executar atalhos ou ações do sistema |
-| Monitoração de Entrada | Usada por botões compatíveis que enviam sinais de teclado, mídia ou HID |
+| Remapeamento | Permite ao Helper modificar entradas e executar atalhos. O nome do painel depende da versão do macOS. |
+| Monitoração de Entrada | Permite ler teclas especiais e botões compatíveis que enviam sinais de teclado, mídia ou HID. |
 | Itens de Início | Inicia o Helper no login quando você ativa a inicialização automática |
 
-**Permissões** fica disponível no topo do app, inclusive após a autorização. A janela mantém os dois botões **Abrir Ajustes** acessíveis. O macOS pode permitir leitura HID pela Acessibilidade sem mostrar uma entrada separada em Monitoração de Entrada. Se precisar da aprovação separada e o Helper estiver ausente, use **Mostrar Helper** e adicione esse app pelo botão + de Monitoração de Entrada. As ações comuns de captura usam atalhos de teclado do macOS. Os detalhes sobre tratamento de dados estão em [Privacidade](PRIVACY.md).
+**Autorizar Helper** abre o painel correspondente e mostra a cópia atual no Finder. Se o Helper informou que o acesso falta, o app tenta limpar os registros antigos desse acesso para o próprio Helper. Nos Ajustes do Sistema, use **Adicionar (+)** e confirme com Touch ID ou senha se solicitado. Use **Copiar caminho** e **⇧⌘G** no seletor de arquivos para localizar a cópia atual.
+
+No macOS 27.3, o acesso de remapeamento de apps comuns fica em **Ignorar Proteção do Sistema e dos Apps**. A Monitoração de Entrada continua separada. Limitar o controle a apps específicos pode restringir o remapeamento global. [Mudanças da Apple no macOS 27.3](https://developer.apple.com/news/?id=oqng0zjk)
 
 ## Requisitos do sistema
 

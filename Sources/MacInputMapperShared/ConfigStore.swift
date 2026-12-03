@@ -173,9 +173,21 @@ public final class ConfigStore: ObservableObject {
         if !config.triggers.contains(trigger) { config.triggers.append(trigger) }
     }
 
+    public func label(_ key: SpecialKey, for trigger: Trigger) {
+        var updated = config
+        updated.specialKeyLabels.removeAll { $0.trigger == trigger }
+        updated.specialKeyLabels.append(.init(trigger: trigger, key: key))
+        config = updated
+    }
+
+    public func specialKey(for trigger: Trigger) -> SpecialKey? {
+        config.specialKeyLabels.first { $0.trigger == trigger }?.key
+    }
+
     public func removeTrigger(_ trigger: Trigger) {
         var c = config
         c.triggers.removeAll { $0 == trigger }
+        c.specialKeyLabels.removeAll { $0.trigger == trigger }
         c.mappings.removeAll { $0.trigger == trigger }
         for i in c.profiles.indices { c.profiles[i].mappings.removeAll { $0.trigger == trigger } }
         config = c

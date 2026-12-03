@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.0.0 — Helper permissions (build 12)
+
+- Check PostEvent for remapping on macOS 27.3 and open the matching privacy pane from the settings app.
+- Reveal and copy the current Helper’s path. When access is missing, Allow helper clears stale decisions for the corresponding services and Helper before authorization in System Settings.
+- Keep existing authorizations and show separate readiness for remapping and Input Monitoring.
+
+## 1.0.0 — Permissões do Helper (compilação 12)
+
+O botão Autorizar Helper abre o painel correto do macOS e mostra o Helper atual no Finder. O app tenta remover autorizações antigas do próprio Helper quando o acesso está pendente. No macOS 27.3, a checagem de remapeamento usa PostEvent e fica separada da Monitoração de Entrada.
+
+## 1.0.0 — Special keyboard keys (build 11)
+
+- Add ten named action-key icons matching the Logitech Pebble K380s, with recording of the actual signal instead of assumed F-key codes.
+- Read keyboard Consumer and vendor Consumer HID reports independently from mouse input, with global learning and per-app overrides.
+- Detect keys without filtering by keyboard brand, show the actual source beside named icons, accept extended Quartz key codes and canonicalize standard media to avoid HID/Quartz duplicates.
+- Persist action-key names, preserve existing rules and release held outputs on disconnect and pause.
+- Complete the existing ViewState compatibility path for Command Line Tools with newer macOS SDKs.
+- Add hardware-independent keyboard regression checks: `bash scripts/check-special-keys.sh`. Full XCTest still requires Xcode.
+
+## 1.0.0 — Teclas especiais do teclado (compilação 11)
+
+Dez ícones de ação do Pebble K380s, gravação do sinal real, leitura HID Consumer e Consumer do fabricante, captura global e perfis por app. Nomes salvos com as regras, compatibilidade com configurações existentes e recuperação de teclas ao pausar ou desconectar. A versão permanece 1.0.0; Easy-Switch e sinais proprietários sem equivalente Quartz mantêm as limitações descritas nos READMEs.
+
 ## 1.0 — Native interface and input controls
 
 - Keep Permissions available after approval and during Helper restarts, in a persistent native sheet.

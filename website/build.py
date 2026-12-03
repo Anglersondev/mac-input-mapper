@@ -11,22 +11,22 @@ from xml.sax.saxutils import escape as xml_escape
 ROOT = Path(__file__).resolve().parent
 REPO = "https://github.com/Anglersondev/mac-input-mapper"
 TITLE = "Mac Input Mapper – Free Mouse & Keyboard Remapper for Mac"
-DESCRIPTION = "Customize mouse buttons, remap keyboard keys, enable smooth scrolling and control mouse acceleration. Free, lightweight and open-source for macOS."
+DESCRIPTION = "Remap mouse buttons and special keyboard keys across macOS. Set global shortcuts, app profiles and smooth scrolling with a free, open-source Mac utility."
 DONATE = "https://pixgg.com/Anglerson"
 SITE = "https://anglerson.com.br/"
 
 COPY = {
     "en": {
         "skip": "Skip to content", "other": "Português (Brasil)", "title": TITLE, "description": DESCRIPTION,
-        "headline": "Free mouse & keyboard remapper for Mac", "slogan": "One app. Full control.",
+        "headline": "Free mouse & keyboard remapper for Mac", "slogan": "Global shortcuts, special keys and profiles by app",
         "download": "Download for macOS", "github": "View on GitHub", "features": "Features",
         "pending": "The stable download will appear here after device and signing verification.",
         "mouseAlt": "Mac Input Mapper mouse settings showing a middle-button mapping and extra mouse buttons",
-        "keyAlt": "Mac Input Mapper keyboard settings showing an F9 mapping and a connected Pebble K380s",
-        "caption": "Actual macOS settings window from the release candidate.",
+        "keyAlt": "Mac Input Mapper keyboard settings with a physical keyboard layout and a connected Logitech Pebble K380s",
+        "caption": "Mac Input Mapper settings on macOS.",
         "items": [
             ("Mouse buttons and gestures", "Map extra clicks, double-clicks, holds and drag gestures to shortcuts or system actions."),
-            ("Keyboard remapping", "Assign actions to physical keys or key combinations, including screenshots and media controls."),
+            ("Keyboard remapping", "Detect special keys and map their actual signals, including camera and media keys. Apply rules globally or override them per app."),
             ("Smooth scrolling", "Adjust wheel speed and direction or enable smooth scrolling."),
             ("Pointer control", "Adjust pointer speed and mouse acceleration on supported devices."),
             ("Profiles by app", "Set different actions for the same input in different apps."),
@@ -34,7 +34,7 @@ COPY = {
         ],
         "install": "Installation", "steps": [
             "Download the verified ZIP, unzip it and move Mac Input Mapper to Applications.",
-            "Open Permissions and allow Accessibility for the helper. Add Input Monitoring if your mouse reports buttons as keyboard or HID input.",
+            "Open Permissions and select Allow helper. In the macOS pane, add the current Helper and confirm with Touch ID or your Mac password if asked. Allow Input Monitoring for special keys and HID buttons.",
             "Record a key or detect a mouse button, then choose an action. Apply a per-app profile from App profiles.",
         ],
         "requirements": "System requirements", "specs": "macOS 13 or later. The package includes Intel and Apple silicon executables. USB and Bluetooth mappings depend on the events macOS receives. See the release notes for runtime verification.",
@@ -46,22 +46,22 @@ COPY = {
         "questions": [
             ("Can I map mouse buttons to keyboard shortcuts?", "Yes, for buttons exposed as mouse events or supported HID input."),
             ("Can I disable mouse acceleration on Mac?", "Open Pointer and enable custom pointer settings. Driver support varies by device."),
-            ("Does every Logitech button work?", "Standard signals are supported. Proprietary buttons, lighting and firmware features depend on device-specific support."),
+            ("Can I remap Logitech Pebble K380s special keys?", "Press an icon key in action mode to capture the signal macOS receives. Easy-Switch 1, 2 and 3 change devices on the keyboard. Some proprietary signals can keep their original action."),
         ],
         "credit": "Developed by Anglerson", "donate": "Donate via Pix",
     },
     "pt-BR": {
         "skip": "Ir para o conteúdo", "other": "English", "title": "Mac Input Mapper – Remapeador grátis de mouse e teclado para Mac",
-        "description": "Personalize botões do mouse, remapeie teclas, ative a rolagem suave e controle a aceleração do ponteiro. Gratuito, leve e de código aberto para macOS.",
-        "headline": "Remapeie mouse e teclado no Mac", "slogan": "Um app. Controle total.",
+        "description": "Remapeie botões do mouse e teclas especiais no Mac. Crie atalhos globais, perfis por app e ajuste a rolagem suave. Grátis e de código aberto para macOS.",
+        "headline": "Remapeie mouse e teclado no Mac", "slogan": "Atalhos globais, teclas especiais e perfis por app",
         "download": "Baixar para macOS", "github": "Ver no GitHub", "features": "Recursos",
         "pending": "O download estável ficará disponível após a validação de hardware e assinatura.",
         "mouseAlt": "Ajustes de mouse do Mac Input Mapper com uma ação no botão do meio e botões extras",
-        "keyAlt": "Ajustes de teclado do Mac Input Mapper com a tecla F9 e um Pebble K380s conectado",
-        "caption": "Janela real da versão candidata no macOS.",
+        "keyAlt": "Ajustes de teclado do Mac Input Mapper com layout físico e um Logitech Pebble K380s conectado",
+        "caption": "Ajustes do Mac Input Mapper no macOS.",
         "items": [
             ("Botões e gestos do mouse", "Atribua atalhos e ações a cliques extras, cliques duplos, pressões longas e gestos de arrastar."),
-            ("Remapeamento de teclado", "Atribua ações a teclas físicas e combinações, incluindo captura de tela e mídia."),
+            ("Remapeamento de teclado", "Detecte o sinal real das teclas especiais, como câmera e mídia. Aplique ações globais ou defina exceções por aplicativo."),
             ("Rolagem suave", "Ajuste a velocidade e direção da roda ou ative a rolagem suave."),
             ("Controle do ponteiro", "Ajuste a velocidade e a aceleração em dispositivos compatíveis."),
             ("Perfis por app", "Defina uma ação diferente para a mesma tecla ou botão em cada aplicativo."),
@@ -69,7 +69,7 @@ COPY = {
         ],
         "install": "Instalação", "steps": [
             "Baixe o ZIP verificado, descompacte e mova o Mac Input Mapper para Aplicativos.",
-            "Abra Permissões e libere Acessibilidade para o Helper. Ative Monitoração de Entrada para botões que enviem teclas ou sinais HID.",
+            "Abra Permissões e escolha Autorizar Helper. Adicione o Helper atual no painel do macOS e confirme com Touch ID ou senha se solicitado. Libere Monitoração de Entrada para teclas especiais e botões HID.",
             "Grave uma tecla ou detecte um botão do mouse e escolha a ação. Use Perfis por app para regras específicas.",
         ],
         "requirements": "Requisitos do sistema", "specs": "macOS 13 ou mais recente. O pacote tem executáveis Intel e Apple silicon. O suporte a mouse e teclado USB ou Bluetooth depende dos eventos entregues ao macOS.",
@@ -81,7 +81,7 @@ COPY = {
         "questions": [
             ("Posso usar um botão do mouse como atalho do teclado?", "Sim, se o macOS expuser o clique ou o sinal HID for compatível."),
             ("Posso desligar a aceleração do mouse?", "Abra Ponteiro e ative os ajustes personalizados. A aplicação depende do driver do mouse."),
-            ("Funciona com qualquer botão Logitech?", "Sinais padrão são compatíveis. Botões proprietários, iluminação e firmware dependem de suporte específico."),
+            ("Posso remapear as teclas especiais do Logitech Pebble K380s?", "Pressione a tecla com ícone no modo de ações para capturar o sinal recebido. Os botões 1, 2 e 3 do Easy-Switch trocam de dispositivo no teclado. Alguns sinais proprietários mantêm a ação original."),
         ],
         "credit": "Desenvolvido por Anglerson", "donate": "Doar via Pix",
     },
@@ -129,7 +129,8 @@ for lang, c in COPY.items():
             "description": c["description"], "operatingSystem": "macOS 13 or later",
             "url": current, "downloadUrl": download, "applicationCategory": "UtilitiesApplication",
             "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"},
-            "softwareVersion": "1.0.0", "author": {"@type": "Person", "name": "Anglerson", "url": SITE},
+            "softwareVersion": "1.0.0", "inLanguage": lang, "license": repo + "/blob/main/LICENSE",
+            "featureList": [heading for heading, _ in c["items"]], "author": {"@type": "Person", "name": "Anglerson", "url": SITE},
         }
         metadata = f'''<link rel="canonical" href="{escape(current, quote=True)}">
 <link rel="alternate" hreflang="en" href="{escape(base, quote=True)}">
@@ -155,6 +156,9 @@ for lang, c in COPY.items():
 <meta property="og:description" content="{escape(c["description"], quote=True)}">
 <meta property="og:locale" content="{"en_US" if en else "pt_BR"}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{escape(c["title"], quote=True)}">
+<meta name="twitter:description" content="{escape(c["description"], quote=True)}">
+<meta property="og:locale:alternate" content="{"pt_BR" if en else "en_US"}">
 {metadata}
 <link rel="icon" href="{prefix}icon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}style.css">
 </head>

@@ -14,6 +14,7 @@ final class MouseCore {
 
     let store = ConfigStore(saveDelay: 0.15)
     let hid = HIDMonitor()
+    let keyboardHID = HIDMonitor(source: .keyboard)
     let scroll = ScrollEngine()
     let pointer = PointerManager()
     let buttons: ButtonEngine
@@ -28,6 +29,7 @@ final class MouseCore {
         didSet {
             guard diagnosticsOn != oldValue else { return }
             hid.setDiagnostics(diagnosticsOn)
+            keyboardHID.setDiagnostics(diagnosticsOn)
             if !diagnosticsOn {
                 diagnosticFlush?.cancel()
                 diagnosticFlush = nil
@@ -45,11 +47,14 @@ final class MouseCore {
     private var keyTap: EventTap!
     private var motionTap: EventTap!
     private var accessibility = false
+    private var windowAccess = false
     private var inputMonitoring = false
     private var hidResult: IOReturn?
+    private var keyboardHIDResult: IOReturn?
     private let helperBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
     private var hidReady: Bool { inputMonitoring && hidResult == kIOReturnSuccess }
-    var permissionsNeedAttention: Bool { !running || !hidReady }
+    private var keyboardHIDReady: Bool { inputMonitoring && keyboardHIDResult == kIOReturnSuccess }
+    var permissionsNeedAttention: Bool { !running || !hidReady || !keyboardHIDReady }
     private let channel = IPCChannel(role: .helper)
     private var settingsConnected = false
     private var settingsExitObserver: NSObjectProtocol?
@@ -111,6 +116,21 @@ final class MouseCore {
             self.postStatus()
         }
         hid.onRaw = { [unowned self] text in self.log(text) }
+        keyboardHID.onTrigger = { [unowned self] trigger, pressed, modifiers in
+            guard self.accessibility, self.keyboardHIDReady else { return }
+            _ = self.keyboard.handleHID(trigger, pressed: pressed, modifiers: modifiers)
+            self.updateKeyTap()
+        }
+        keyboardHID.onTriggerCancelled = { [unowned self] trigger in
+            self.keyboard.cancelHID(trigger)
+            self.updateKeyTap()
+        }
+        keyboardHID.onOpenResult = { [unowned self] result in
+            self.keyboardHIDResult = self.inputMonitoring ? result : nil
+            self.updateKeyTap()
+            self.postStatus()
+        }
+        keyboardHID.onRaw = { [unowned self] text in self.log(text) }
         hid.onDevicesChanged = { [unowned self] list in
             // Mouse novo ou reconectado (ex.: Bluetooth depois de dormir): o macOS volta a velocidade padrão.
             let previous = Set(self.devices.map(\.id))
@@ -123,7 +143,10 @@ final class MouseCore {
             self.hid.setLearning(on)
             self.learningChanged()
         }
-        keyboard.gestures.onLearningChange = { [unowned self] _ in self.learningChanged() }
+        keyboard.gestures.onLearningChange = { [unowned self] on in
+            self.keyboardHID.setLearning(on)
+            self.learningChanged()
+        }
         buttons.onDragTrackingChange = { [unowned self] on in
             if on && self.accessibility { self.motionTap.start() }
             self.motionTap.setEnabled(on)
@@ -217,6 +240,8 @@ final class MouseCore {
     }
 
     func stop() {
+        hid.setAvailable(false)
+        keyboardHID.setAvailable(false)
         emergency.stop()
         keyboardDisconnect.stop()
         keyboard.reset(keepPhysicalReleases: false)
@@ -251,12 +276,10 @@ final class MouseCore {
             diagnosticsOn = true
         case .diagnosticsOff:
             diagnosticsOn = false
-        case .requestAccessibility:
-            Permissions.requestAccessibility()
+        case .requestRemapping:
+            Permissions.requestRemapping()
         case .requestInputMonitoring:
             Permissions.requestInputMonitoring()
-        case .openDeviceControl:
-            Permissions.openDeviceControl()
         case .reapplyPointer:
             store.reload()
             pointer.sessionDidResume()
@@ -268,13 +291,17 @@ final class MouseCore {
 
     /// Reage a permissões novas (o app de ajustes pergunta enquanto está aberto).
     func refreshPermissions() {
-        accessibility = Permissions.accessibility
+        accessibility = Permissions.remapping
+        windowAccess = Permissions.windowAccess
         let monitoring = Permissions.inputMonitoring
         let monitoringChanged = monitoring != inputMonitoring
         inputMonitoring = monitoring
-        if !monitoring { hidResult = nil }
+        if !monitoring { hidResult = nil; keyboardHIDResult = nil }
         if monitoringChanged || (monitoring && !hidReady) {
             hid.setAvailable(monitoring)
+        }
+        if monitoringChanged || (monitoring && !keyboardHIDReady) {
+            keyboardHID.setAvailable(monitoring)
         }
         if accessibility {
             running = buttonTap.start()
@@ -298,9 +325,11 @@ final class MouseCore {
         var s = IPC.Status()
         s.running = running
         s.accessibility = accessibility
+        s.windowAccess = windowAccess
         s.inputMonitoring = inputMonitoring
         s.hidReady = hidReady
-        if let hidResult, hidResult != kIOReturnSuccess { s.hidError = hidResult }
+        s.specialKeysReady = keyboardHIDReady
+        s.hidError = [hidResult, keyboardHIDResult].compactMap { $0 }.first { $0 != kIOReturnSuccess }
         s.helperBuild = helperBuild
         s.learning = learning
         s.memoryMB = Self.memoryFootprintMB()
@@ -351,7 +380,8 @@ final class MouseCore {
 
     private func updateKeyTap() {
         let mapped = accessibility && store.config.enabled ? store.hidTriggers(for: FrontApp.bundleID) : []
-        hid.setMapped(mapped)
+        hid.setMapped(mapped.filter { !$0.isKeyboard })
+        keyboardHID.setMapped(FrontApp.bundleID == IPC.appBundleID ? [] : mapped.filter(\.isKeyboard))
         let enabled = store.config.enabled
         let keyboardRules = enabled && store.index.hasKeyboardMappings
         let fallbackEmergency = enabled && keyboard.handlesEmergencyShortcut
@@ -399,9 +429,10 @@ final class MouseCore {
     }
 
     private func handleKeyTap(_ type: CGEventType, _ event: CGEvent) -> CGEvent? {
-        let suppress = hidReady && hid.shouldSuppress(type, event)
+        let suppress = (hidReady && hid.shouldSuppress(type, event))
+            || (keyboardHIDReady && keyboardHID.shouldSuppress(type, event))
         if diagnosticsOn, let text = Self.describe(type, event) {
-            log("macOS  \(text)\(suppress ? L("  (vinha do mouse: bloqueado)", "  (came from the mouse: blocked)") : "")")
+            log("macOS  \(text)\(suppress ? L("  (sinal HID mapeado: bloqueado)", "  (mapped HID signal: blocked)") : "")")
         }
         if suppress { return nil }
         let hadCapturedKeys = keyboard.hasCapturedKeys

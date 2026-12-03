@@ -3,7 +3,7 @@ import MacInputMapperShared
 
 /// Mantém o destino escolhido no aperto até a soltura, mesmo se o app ou os modificadores mudarem.
 final class KeyRemapper {
-    private enum Physical: Hashable { case key(UInt16), media(Int) }
+    private enum Physical: Hashable { case key(UInt16), media(Int), hid(Trigger) }
     private enum Captured {
         case timed(Trigger)
         case direct(KeyCombo)
@@ -110,6 +110,22 @@ final class KeyRemapper {
             return false
         }
 
+        return handle(trigger, physical: physical, down: down, repeated: repeated, modifiers: event.flags)
+    }
+
+    @discardableResult
+    func handleHID(_ trigger: Trigger, pressed: Bool, modifiers: CGEventFlags = []) -> Bool {
+        guard case .keyboardHID = trigger else { return false }
+        return handle(trigger, physical: .hid(trigger), down: pressed, repeated: false, modifiers: modifiers)
+    }
+
+    func cancelHID(_ trigger: Trigger) {
+        if case .direct(let combo)? = captured.removeValue(forKey: .hid(trigger)) { end(combo) }
+        gestures.cancel(trigger)
+    }
+
+    private func handle(_ trigger: Trigger, physical: Physical, down: Bool, repeated: Bool,
+                        modifiers: CGEventFlags) -> Bool {
         if !down {
             guard let previous = captured.removeValue(forKey: physical) else { return false }
             switch previous {
@@ -124,18 +140,18 @@ final class KeyRemapper {
             return true
         }
         guard !repeated, trigger.isValid else { return false }
-        if gestures.isLearning, frontApplication() == IPC.appBundleID {
-            if gestures.press(trigger, modifiers: event.flags) { captured[physical] = .timed(trigger) }
+        if gestures.isLearning {
+            if gestures.press(trigger, modifiers: modifiers) { captured[physical] = .timed(trigger) }
             return true
         }
         // O gravador local de atalhos e os controles da janela continuam acessíveis.
         guard store.config.enabled, frontApplication() != IPC.appBundleID else { return false }
         let mapped = store.actions(for: trigger, app: frontApplication())
         guard !mapped.isEmpty else { return false }
-        if mapped.count == 1, case .shortcut(let combo)? = mapped[.click], case .key = trigger {
+        if mapped.count == 1, case .shortcut(let combo)? = mapped[.click] {
             guard begin(combo) else { return false }
             captured[physical] = .direct(combo)
-        } else if gestures.press(trigger, modifiers: event.flags) {
+        } else if gestures.press(trigger, modifiers: modifiers) {
             captured[physical] = .timed(trigger)
         } else {
             return false

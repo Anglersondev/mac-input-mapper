@@ -26,6 +26,8 @@ final class HelperLink: ObservableObject {
     @Published private(set) var log: [LogLine] = []
     @Published private(set) var loginItemStatus: SMAppService.Status = .notRegistered
     @Published private(set) var loginItemUpdateError: String?
+    @Published private(set) var preparingPermission = false
+    @Published private(set) var permissionProblem: String?
 
     var running: Bool { status.running }
     var learning: Bool { status.learning }
@@ -46,8 +48,9 @@ final class HelperLink: ObservableObject {
     private var helperExitObserver: NSObjectProtocol?
     private var launching = false
     private var permissionRefresh: Timer?
-    private var permissionVisit = false
+    private var permissionVisit: PermissionSettings.Pane?
     private var leftForPermissions = false
+    private var permissionResets = Set<PermissionSettings.Pane>()
     private var restartTimeout: DispatchWorkItem?
     private var relaunching = false
     private var relaunchTimeout: DispatchWorkItem?
@@ -78,7 +81,7 @@ final class HelperLink: ObservableObject {
                 self.finishRestartIfStopped()
             } else if self.isCurrentHelper(app), !self.helperIsRunning {
                 self.resetConnection()
-                if self.permissionVisit && NSApp.isActive {
+                if self.permissionVisit != nil && NSApp.isActive {
                     self.launchHelper()
                 } else {
                     self.helperStopped = true
@@ -168,7 +171,7 @@ final class HelperLink: ObservableObject {
     func restartHelper() {
         guard !restarting, !launching, !relaunching else { return }
         helperStopped = false
-        permissionVisit = false
+        permissionVisit = nil
         leftForPermissions = false
         let runningHelpers = helpers
         resetConnection()
@@ -211,16 +214,22 @@ final class HelperLink: ObservableObject {
 
     func refreshStatus() {
         if leftForPermissions {
-            restartHelper()
-        } else {
-            channel.start()
-            channel.send(.status)
+            let needsRestart = permissionVisit.map { !$0.isReady(status) } ?? false
+            permissionVisit = nil
+            leftForPermissions = false
+            if needsRestart {
+                restartHelper()
+                return
+            }
         }
+        channel.start()
+        channel.send(.status)
         updatePermissionRefresh()
     }
 
     private func updatePermissionRefresh() {
-        let needsPermission = !status.accessibility || !status.running || !status.hidReady
+        let needsPermission = !PermissionSettings.Pane.remapping.isReady(status)
+            || !PermissionSettings.Pane.inputMonitoring.isReady(status)
         guard connected, NSApp.isActive, needsPermission else {
             permissionRefresh?.invalidate()
             permissionRefresh = nil
@@ -232,7 +241,7 @@ final class HelperLink: ObservableObject {
     }
 
     func pausePermissionRefresh() {
-        if permissionVisit { leftForPermissions = true }
+        if permissionVisit != nil { leftForPermissions = true }
         permissionRefresh?.invalidate()
         permissionRefresh = nil
     }
@@ -296,13 +305,67 @@ final class HelperLink: ObservableObject {
         channel.send(.reapplyPointer)
     }
 
-    func openPermissionSettings(_ command: IPC.Command) {
-        permissionVisit = true
-        channel.send(command)
+    func openPermissionSettings(_ pane: PermissionSettings.Pane) {
+        guard !preparingPermission else { return }
+        permissionProblem = nil
+
+        let services = pane.servicesToReset(status: connected ? status : nil)
+        if hasEmbeddedHelper, !services.isEmpty, permissionResets.insert(pane).inserted {
+            preparingPermission = true
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let cleared = HelperPermissions.clearOldDecisions(services)
+                DispatchQueue.main.async { self?.showPermissionSettings(pane, failedToReset: !cleared) }
+            }
+        } else {
+            showPermissionSettings(pane, failedToReset: false)
+        }
+    }
+
+    private func showPermissionSettings(_ pane: PermissionSettings.Pane, failedToReset: Bool) {
+        preparingPermission = false
+        let ready = connected && pane.isReady(status)
+        let needsAuthorization = !connected || !pane.isAuthorized(status)
+        permissionVisit = ready ? nil : pane
+        leftForPermissions = permissionVisit != nil && !NSApp.isActive
+
+        if needsAuthorization && hasEmbeddedHelper { revealHelper() }
+        guard HelperPermissions.openSettings(for: pane) else {
+            permissionVisit = nil
+            permissionProblem = L("Abra Privacidade e Segurança e selecione \(pane.title).",
+                                  "Open Privacy & Security and select \(pane.title).")
+            return
+        }
+        if !hasEmbeddedHelper {
+            permissionProblem = L("O Helper desta cópia não está disponível. Reinstale o app completo.",
+                                  "This copy’s helper is unavailable. Reinstall the complete app.")
+            return
+        }
+        if failedToReset {
+            permissionProblem = L("Se ainda aparecer uma entrada antiga do Helper, remova-a pelo botão − e adicione a cópia atual.",
+                                  "If an old helper entry still appears, remove it with the − button and add the current copy.")
+        }
+        if needsAuthorization {
+            if connected {
+                channel.send(pane == .remapping ? .requestRemapping : .requestInputMonitoring)
+            } else {
+                launchHelper()
+            }
+        }
+    }
+
+    var hasEmbeddedHelper: Bool {
+        guard let helper = Bundle(url: Self.helperURL), helper.bundleIdentifier == IPC.helperBundleID,
+              let executable = helper.executableURL else { return false }
+        return FileManager.default.isExecutableFile(atPath: executable.path)
     }
 
     func revealHelper() {
         NSWorkspace.shared.activateFileViewerSelecting([Self.helperURL])
+    }
+
+    func copyHelperPath() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(Self.helperURL.path, forType: .string)
     }
 
     // MARK: Abrir ao ligar o Mac (registra o Helper, não a janela)

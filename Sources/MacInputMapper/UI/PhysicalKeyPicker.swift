@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PhysicalKeyboard: View {
     let mapped: [Trigger]
+    var showFunctionKeys = true
     let select: (Trigger) -> Void
 
     // Physical macOS key codes in ANSI order. Recording supports other layouts.
@@ -19,7 +20,7 @@ struct PhysicalKeyboard: View {
             VStack(alignment: .leading, spacing: 7) {
                 ForEach(rows.indices, id: \.self) { index in
                     HStack(spacing: 5) {
-                        ForEach(rows[index], id: \.self) { code in
+                        ForEach(index == 0 && !showFunctionKeys ? [UInt16(53)] : rows[index], id: \.self) { code in
                             let trigger = Trigger.key(code: code, modifiers: 0)
                             let exists = mapped.contains(trigger)
                             Button {
@@ -39,6 +40,7 @@ struct PhysicalKeyboard: View {
                             .accessibilityLabel(exists ? L("Editar mapeamento de \(trigger.title)", "Edit mapping for \(trigger.title)") : L("Mapear \(trigger.title)", "Map \(trigger.title)"))
                         }
                     }
+                    .frame(maxWidth: index == 0 && !showFunctionKeys ? 60 : .infinity, alignment: .leading)
                 }
             }
     }
@@ -51,6 +53,31 @@ struct PhysicalKeyboard: View {
         case 116: return "⇞"
         case 121: return "⇟"
         default: return title
+        }
+    }
+}
+
+struct SpecialKeysRow: View {
+    let record: (SpecialKey) -> Void
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+            ForEach(SpecialKey.allCases) { key in
+                Button { record(key) } label: {
+                    VStack(spacing: 6) {
+                        Image(systemName: key.symbol).font(.system(size: 18))
+                        Text(key.title).font(.caption).lineLimit(2)
+                            .multilineTextAlignment(.center)
+                    }
+                    .foregroundStyle(Color.primary)
+                    .frame(maxWidth: .infinity, minHeight: 62)
+                    .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(pulsoLine))
+                }
+                .buttonStyle(.plain)
+                .help(L("Gravar \(key.title)", "Record \(key.title)"))
+                .accessibilityLabel(L("Gravar tecla \(key.title)", "Record \(key.title) key"))
+            }
         }
     }
 }

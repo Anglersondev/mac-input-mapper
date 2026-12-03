@@ -21,6 +21,7 @@ enum ConfigMerge {
         result.pointer.speed = value(base.pointer.speed, local.pointer.speed, disk.pointer.speed)
         result.pointer.referenceDPI = value(base.pointer.referenceDPI, local.pointer.referenceDPI, disk.pointer.referenceDPI)
         result.triggers = reconcile(base.triggers, local.triggers, disk.triggers, key: { $0 }) { _, modified, _ in modified }
+        result.specialKeyLabels = reconcile(base.specialKeyLabels, local.specialKeyLabels, disk.specialKeyLabels, key: \.trigger) { _, modified, _ in modified }
         result.mappings = mappings(base.mappings, local.mappings, disk.mappings)
         result.profiles = reconcile(base.profiles, local.profiles, disk.profiles, key: \.bundleID) { old, edit, latest in
             guard let latest else { return edit }

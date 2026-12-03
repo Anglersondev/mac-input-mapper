@@ -32,10 +32,11 @@ struct HIDCorrelation {
         case .hid(Trigger.keyboardPage, let usage):
             guard let code = KeyNames.keyCode(forUsage: usage) else { return nil }
             return .key(Int64(code))
-        case .hid(Trigger.consumerPage, 0x224), .hid(Trigger.consumerPage, 0x225):
+        case .hid(Trigger.consumerPage, 0x224), .hid(Trigger.consumerPage, 0x225),
+             .keyboardHID(Trigger.consumerPage, 0x224), .keyboardHID(Trigger.consumerPage, 0x225):
             // Voltar/Avançar viram um gesto de swipe, que não tem soltura.
             return pressed ? .swipe : nil
-        case .hid(Trigger.consumerPage, let usage):
+        case .hid(Trigger.consumerPage, let usage), .keyboardHID(Trigger.consumerPage, let usage):
             guard let code = KeyNames.mediaKeyType(forConsumerUsage: usage) else { return nil }
             return .media(code)
         default:

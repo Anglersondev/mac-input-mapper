@@ -111,6 +111,7 @@ public struct Config: Codable, Equatable {
     public var triggers: [Trigger] = [.button(2), .button(3), .button(4)]
     public var mappings: [Mapping] = []
     public var profiles: [AppProfile] = []
+    public var specialKeyLabels: [SpecialKeyLabel] = []
     public var scroll = ScrollSettings()
     public var pointer = PointerSettings()
 
@@ -128,6 +129,7 @@ public struct Config: Codable, Equatable {
         triggers = c.lossyArray(Trigger.self, forKey: .triggers) ?? triggers
         mappings = c.lossyArray(Mapping.self, forKey: .mappings) ?? mappings
         profiles = c.lossyArray(AppProfile.self, forKey: .profiles) ?? profiles
+        specialKeyLabels = c.lossyArray(SpecialKeyLabel.self, forKey: .specialKeyLabels) ?? []
         scroll = (try? c.decodeIfPresent(ScrollSettings.self, forKey: .scroll)) ?? scroll
         pointer = (try? c.decodeIfPresent(PointerSettings.self, forKey: .pointer)) ?? pointer
     }
@@ -160,10 +162,14 @@ public struct Config: Codable, Equatable {
         var triggers: [Trigger] = []
         var seenTriggers = Set<Trigger>()
         let mapped = c.mappings.map(\.trigger) + c.profiles.flatMap { $0.mappings.map(\.trigger) }
-        for trigger in c.triggers + mapped where trigger.isValid && seenTriggers.insert(trigger).inserted {
+        for trigger in (c.triggers + mapped).map(\.canonical) where trigger.isValid && seenTriggers.insert(trigger).inserted {
             triggers.append(trigger)
         }
         c.triggers = triggers
+        var seenLabels = Set<Trigger>()
+        c.specialKeyLabels = c.specialKeyLabels.map { SpecialKeyLabel(trigger: $0.trigger.canonical, key: $0.key) }.filter {
+            $0.trigger.isKeyboard && seenTriggers.contains($0.trigger) && seenLabels.insert($0.trigger).inserted
+        }
         return c
     }
 
@@ -176,10 +182,11 @@ public struct Config: Codable, Equatable {
         var seen = Set<MappingKey>()
         var kept: [Mapping] = []
         for mapping in mappings.reversed() where mapping.trigger.isValid {
-            guard !mapping.trigger.isKeyboard || ClickKind.basic.contains(mapping.kind),
+            let trigger = mapping.trigger.canonical
+            guard !trigger.isKeyboard || ClickKind.basic.contains(mapping.kind),
                   let action = mapping.action.sanitized(),
-                  seen.insert(MappingKey(trigger: mapping.trigger, kind: mapping.kind)).inserted else { continue }
-            kept.append(Mapping(trigger: mapping.trigger, kind: mapping.kind, action: action))
+                  seen.insert(MappingKey(trigger: trigger, kind: mapping.kind)).inserted else { continue }
+            kept.append(Mapping(trigger: trigger, kind: mapping.kind, action: action))
         }
         return Array(kept.reversed())
     }

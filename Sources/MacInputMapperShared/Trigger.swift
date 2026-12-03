@@ -15,15 +15,28 @@ public enum Trigger: Hashable, Codable {
 
     case key(code: UInt16, modifiers: UInt64)
     case media(code: Int)
+    /// Tecla de ação de um teclado, independente dos botões HID do mouse.
+    case keyboardHID(page: UInt32, usage: UInt32)
 
     public static let consumerPage: UInt32 = 0x0C
     public static let keyboardPage: UInt32 = 0x07
+    /// Página Consumer proprietária anunciada pelo Pebble K380s.
+    public static let vendorConsumerPage: UInt32 = 0xFF0C
+
+    /// Mídia padrão tem uma identidade global única, independente da ordem dos
+    /// callbacks HID/Quartz. Sinais sem equivalente conhecido mantêm o uso HID real.
+    public var canonical: Trigger {
+        if case .keyboardHID(Self.consumerPage, let usage) = self,
+           let code = KeyNames.mediaKeyType(forConsumerUsage: usage) { return .media(code: code) }
+        return self
+    }
 
     public var title: String {
         switch self {
         case .key(let code, let modifiers):
             return KeyNames.symbols(for: CGEventFlags(rawValue: modifiers)) + KeyNames.physicalName(code)
         case .media(let code): return KeyNames.mediaName(code)
+        case .keyboardHID(let page, let usage): return KeyNames.consumerName(page: page, usage: usage)
         case .button(2): return L("Botão do meio", "Middle button")
         case .button(let n): return L("Botão \(n + 1)", "Button \(n + 1)")
         case .hid(Self.consumerPage, 0x224): return L("Botão lateral (Voltar)", "Side button (Back)")
@@ -38,6 +51,7 @@ public enum Trigger: Hashable, Codable {
         switch self {
         case .key: return L("Tecla física ou combinação", "Physical key or shortcut")
         case .media: return L("Tecla de mídia", "Media key")
+        case .keyboardHID: return L("Tecla especial do teclado", "Special keyboard key")
         case .button(2): return L("Clique na rodinha", "Scroll wheel click")
         case .button(3): return L("Normalmente o lateral de trás (Voltar)", "Usually the rear side button (Back)")
         case .button(4): return L("Normalmente o lateral da frente (Avançar)", "Usually the front side button (Forward)")
@@ -55,18 +69,21 @@ public enum Trigger: Hashable, Codable {
         case .hid(Self.consumerPage, 0x225), .button(4): return "arrow.right.circle"
         case .key, .hid(Self.keyboardPage, _): return "keyboard"
         case .media: return "playpause"
+        case .keyboardHID(let page, let usage): return KeyNames.consumerSymbol(page: page, usage: usage)
         default: return "circle.grid.cross"
         }
     }
 
     public var isHID: Bool {
-        if case .hid = self { return true }
-        return false
+        switch self {
+        case .hid, .keyboardHID: return true
+        default: return false
+        }
     }
 
     public var isKeyboard: Bool {
         switch self {
-        case .key, .media: return true
+        case .key, .media, .keyboardHID: return true
         default: return false
         }
     }
@@ -77,8 +94,14 @@ public enum Trigger: Hashable, Codable {
     public var isValid: Bool {
         switch self {
         case .key(let code, let modifiers):
-            return code < 128 && !KeyNames.isStandaloneModifier(code) && modifiers & ~Self.keyModifiers.rawValue == 0 && !Self.isEmergencyKey(code, modifiers)
+            // CGKeyCode é UInt16. Teclas especiais de versões novas do macOS não
+            // precisam estar na tabela ANSI (0...127) para poderem ser gravadas.
+            return code != UInt16.max && !KeyNames.isStandaloneModifier(code) && modifiers & ~Self.keyModifiers.rawValue == 0 && !Self.isEmergencyKey(code, modifiers)
         case .media(let code): return (0 ... 255).contains(code)
+        case .keyboardHID(let page, let usage):
+            return (page == Self.consumerPage || page == Self.vendorConsumerPage)
+                && (1 ... 0xFFFF).contains(usage) && usage != 0x238
+                && (page != Self.vendorConsumerPage || usage <= 0x2FF)
         case .button(let n):
             return (2 ... 31).contains(n)
         case .hid(Self.keyboardPage, let usage):

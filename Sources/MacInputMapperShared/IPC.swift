@@ -21,14 +21,18 @@ public enum IPC {
 
     public enum Command: String {
         case status, learnStart, learnKeyboard, learnStop, diagnosticsOn, diagnosticsOff
-        case requestAccessibility, requestInputMonitoring, openDeviceControl, reapplyPointer, quit
+        case requestRemapping = "requestAccessibility"
+        case requestInputMonitoring, reapplyPointer, quit
     }
 
     /// Estado do Helper, enviado em resposta a `Command.status` e quando algo muda.
     public struct Status: Equatable {
+        /// Autorização para modificar eventos. A chave legada do protocolo é `ax`.
         public var accessibility = false
+        public var windowAccess = false
         public var inputMonitoring = false
         public var hidReady = false
+        public var specialKeysReady = false
         public var hidError: Int32?
         public var helperBuild = ""
         public var running = false
@@ -45,8 +49,10 @@ public enum IPC {
             guard let running = info["running"] as? Bool else { return nil }
             self.running = running
             accessibility = info["ax"] as? Bool ?? false
+            windowAccess = info["windowAccess"] as? Bool ?? false
             inputMonitoring = info["im"] as? Bool ?? false
             hidReady = info["hidReady"] as? Bool ?? inputMonitoring
+            specialKeysReady = info["specialKeysReady"] as? Bool ?? false
             hidError = info["hidError"] as? Int32
             helperBuild = info["build"] as? String ?? ""
             learning = info["learning"] as? Bool ?? false
@@ -60,8 +66,8 @@ public enum IPC {
         }
 
         public var userInfo: [String: Any] {
-            var info: [String: Any] = ["running": running, "ax": accessibility, "im": inputMonitoring,
-                 "hidReady": hidReady, "build": helperBuild, "learning": learning,
+            var info: [String: Any] = ["running": running, "ax": accessibility, "windowAccess": windowAccess, "im": inputMonitoring,
+                 "hidReady": hidReady, "specialKeysReady": specialKeysReady, "build": helperBuild, "learning": learning,
                  "memory": memoryMB, "devices": devices, "pointer": pointerReport]
             if let hidError { info["hidError"] = hidError }
             if let pointerAppliedMultiplier { info["pointerMultiplier"] = pointerAppliedMultiplier }

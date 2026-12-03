@@ -29,12 +29,20 @@ if [[ "${UNIVERSAL:-0}" == "1" ]]; then
     mkdir -p build/universal
     for arch in arm64 x86_64; do
         swift build "${BUILD_FLAGS[@]}" --triple "$arch-apple-macosx13.0"
+        ARCH_BIN="$(swift build "${BUILD_FLAGS[@]}" --triple "$arch-apple-macosx13.0" --show-bin-path)"
+        mkdir -p "build/universal/$arch"
+        # Alguns SwiftPM usam o mesmo diretório para os dois --triple. Preserve cada
+        # resultado antes da próxima compilação, para o lipo não ler dois arquivos Intel.
+        for executable in MacInputMapper MacInputMapperHelper; do
+            cp "$ARCH_BIN/$executable" "build/universal/$arch/$executable"
+            lipo "build/universal/$arch/$executable" -verify_arch "$arch"
+        done
     done
     for executable in MacInputMapper MacInputMapperHelper; do
-        ARM="$(swift build "${BUILD_FLAGS[@]}" --triple arm64-apple-macosx13.0 --show-bin-path)"
-        INTEL="$(swift build "${BUILD_FLAGS[@]}" --triple x86_64-apple-macosx13.0 --show-bin-path)"
-        lipo -create "$ARM/$executable" "$INTEL/$executable" -output "build/universal/$executable"
-        lipo "build/universal/$executable" -verify_arch arm64 x86_64
+        lipo -create "build/universal/arm64/$executable" "build/universal/x86_64/$executable" -output "build/universal/$executable"
+        for arch in arm64 x86_64; do
+            lipo "build/universal/$executable" -verify_arch "$arch"
+        done
     done
     BIN="build/universal"
 fi

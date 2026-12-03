@@ -15,6 +15,9 @@ import IOKit.hid
 /// Custo: fora do diagnóstico, o IOKit só entrega valores das páginas de teclado e Consumer.
 /// Movimento e rodinha (centenas de valores por segundo num mouse de 1000 Hz) nem chegam ao Helper.
 final class HIDMonitor {
+    enum Source { case mouse, keyboard }
+    private let source: Source
+    init(source: Source = .mouse) { self.source = source }
     struct Device: Identifiable, Hashable {
         /// ID do registro do IOKit: o mesmo enquanto o mouse estiver conectado, novo a cada reconexão.
         let id: UInt64
@@ -73,21 +76,26 @@ final class HIDMonitor {
     private func start() {
         guard available, manager == nil else { return }
         let m = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
-        let matching: [[String: Int]] = [
+        let matching: [[String: Int]] = source == .mouse ? [
             [kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop, kIOHIDDeviceUsageKey: kHIDUsage_GD_Mouse],
             [kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop, kIOHIDDeviceUsageKey: kHIDUsage_GD_Pointer],
+        ] : [
+            [kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop, kIOHIDDeviceUsageKey: kHIDUsage_GD_Keyboard],
+            [kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop, kIOHIDDeviceUsageKey: kHIDUsage_GD_Keypad],
+            [kIOHIDDeviceUsagePageKey: kHIDPage_Consumer, kIOHIDDeviceUsageKey: kHIDUsage_Csmr_ConsumerControl],
         ]
         IOHIDManagerSetDeviceMatchingMultiple(m, matching as CFArray)
 
         lock.lock()
-        receivesAllValues = diagnostics
+        receivesAllValues = diagnostics && source == .mouse
         lock.unlock()
         if !receivesAllValues {
             // Só o que pode virar gatilho. Botões comuns chegam pelo event tap, não por aqui.
-            let values: [[String: Int]] = [
-                [kIOHIDElementUsagePageKey: kHIDPage_KeyboardOrKeypad],
+            var values: [[String: Int]] = [
                 [kIOHIDElementUsagePageKey: kHIDPage_Consumer],
             ]
+            values.append([kIOHIDElementUsagePageKey: source == .mouse
+                           ? kHIDPage_KeyboardOrKeypad : Int(Trigger.vendorConsumerPage)])
             IOHIDManagerSetInputValueMatchingMultiple(m, values as CFArray)
         }
 
@@ -162,7 +170,7 @@ final class HIDMonitor {
         lock.unlock()
         guard changed else { return }
         queue.async { [self] in
-            guard manager != nil, receivesAllValues != on else { return }
+            guard manager != nil, receivesAllValues != (on && source == .mouse) else { return }
             restartAfterCancel = true
             cancel()
         }
@@ -220,10 +228,17 @@ final class HIDMonitor {
 
     private func added(_ device: IOHIDDevice) {
         let key = CFHash(device)
-        guard (prop(device, "Built-In") as? Bool) != true else { return }
+        if source == .mouse {
+            guard (prop(device, "Built-In") as? Bool) != true else { return }
+        } else {
+            // Um mouse pode anunciar uma coleção de teclado e Consumer no mesmo dispositivo.
+            // Ele continua pertencendo exclusivamente ao monitor de mouse.
+            guard !IOHIDDeviceConformsTo(device, UInt32(kHIDPage_GenericDesktop), UInt32(kHIDUsage_GD_Mouse)),
+                  !IOHIDDeviceConformsTo(device, UInt32(kHIDPage_GenericDesktop), UInt32(kHIDUsage_GD_Pointer)) else { return }
+        }
         devices[key] = Device(
             id: Self.registryID(device),
-            name: prop(device, kIOHIDProductKey) as? String ?? L("Mouse sem nome", "Unnamed mouse"),
+            name: prop(device, kIOHIDProductKey) as? String ?? L("Dispositivo sem nome", "Unnamed device"),
             transport: prop(device, kIOHIDTransportKey) as? String ?? "?",
             vendorID: prop(device, kIOHIDVendorIDKey) as? Int ?? 0,
             productID: prop(device, kIOHIDProductIDKey) as? Int ?? 0)
@@ -282,12 +297,25 @@ final class HIDMonitor {
             if usage < 4 || usage > 0xFFFF { return }
         case Trigger.consumerPage:
             if usage == 0x238 { return } // AC Pan (roda horizontal)
+        case Trigger.vendorConsumerPage where source == .keyboard:
+            // Apenas a página de teclas de ação; relatórios HID++ de bateria/configuração
+            // não são teclas e nunca devem disparar mapeamentos.
+            if !(1 ... 0x2FF).contains(usage) { return }
         default:
             raw(device, String(format: L("HID  página 0x%04X uso 0x%04X valor %ld  (sinal do fabricante)", "HID  page 0x%04X usage 0x%04X value %ld  (manufacturer signal)"), page, usage, v))
             return
         }
 
-        let trigger = Trigger.hid(page: page, usage: usage)
+        let trigger = source == .mouse ? Trigger.hid(page: page, usage: usage)
+            : Trigger.keyboardHID(page: page, usage: usage)
+        guard trigger.isValid else { return }
+        if source == .keyboard, trigger.canonical != trigger {
+            // Volume/reprodução/brilho chegam por Quartz em qualquer marca. Deixe o
+            // KeyRemapper tratar a identidade .media; disparar também por HID causaria
+            // duas ações e uma gravação dependente da ordem de chegada dos callbacks.
+            raw(device, "HID  \(pressed ? "↓" : "↑")  → \(trigger.canonical.title) (macOS)")
+            return
+        }
         let mods = modifiers[key] ?? []
         if page == Trigger.keyboardPage && KeyNames.isTextUsage(usage) && mods.subtracting(.maskShift).isEmpty {
             // Pode ser digitação num teclado que divide o receptor com o mouse: não vai para o log.

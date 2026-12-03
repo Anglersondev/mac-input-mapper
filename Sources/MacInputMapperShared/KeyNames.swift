@@ -86,6 +86,12 @@ public enum KeyNames {
         case 16: return L("Reproduzir / pausar", "Play / pause")
         case 17: return L("Próxima faixa", "Next track")
         case 18: return L("Faixa anterior", "Previous track")
+        case 14: return L("Ejetar", "Eject")
+        case 19: return L("Avançar rápido", "Fast forward")
+        case 20: return L("Retroceder", "Rewind")
+        case 21: return L("Iluminação +", "Keyboard illumination up")
+        case 22: return L("Iluminação −", "Keyboard illumination down")
+        case 23: return L("Alternar iluminação", "Toggle keyboard illumination")
         default: return L("Mídia \(code)", "Media \(code)")
         }
     }

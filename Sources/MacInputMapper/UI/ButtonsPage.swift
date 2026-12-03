@@ -5,7 +5,7 @@ import SwiftUI
 struct ButtonsPage: View {
     @EnvironmentObject private var core: HelperLink
     @EnvironmentObject private var store: ConfigStore
-    @State private var devices: [DetectedDevice] = []
+    @ViewState private var devices: [DetectedDevice] = []
 
     private var triggers: [Trigger] { store.config.triggers.filter { !$0.isKeyboard } }
 
@@ -53,18 +53,20 @@ struct TriggerCard: View {
     @EnvironmentObject var store: ConfigStore
     let trigger: Trigger
     let profile: String?
-    @State private var expanded = false
+    @ViewState private var expanded = false
 
     private var hasAdvancedAction: Bool {
         let advancedKinds = [.doubleClick, .hold] + (trigger.isKeyboard ? [] : ClickKind.drags)
         return advancedKinds.contains { store.action(trigger, $0, profile: profile) != nil }
     }
 
+    private var title: String { store.specialKey(for: trigger)?.title ?? trigger.title }
+
     var body: some View {
         Card {
             HStack(spacing: 11) {
                 if trigger.isKeyboard {
-                    Text(trigger.title)
+                    Text(title)
                         .font(.system(size: 14, weight: .semibold, design: .monospaced))
                         .padding(.horizontal, 12).frame(minWidth: 48, minHeight: 38)
                         .background(pulsoSelection, in: RoundedRectangle(cornerRadius: 6))
@@ -82,6 +84,10 @@ struct TriggerCard: View {
                     if !trigger.isKeyboard {
                         Text(trigger.title).font(.system(size: 14, weight: .semibold))
                     }
+                    if store.specialKey(for: trigger) != nil {
+                        Text(L("Detectado: \(trigger.title)", "Detected: \(trigger.title)"))
+                            .font(.caption.monospaced()).foregroundStyle(.secondary)
+                    }
                     Text(rowTitle(.click)).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 12)
@@ -96,7 +102,7 @@ struct TriggerCard: View {
                     }
                     .menuStyle(.borderlessButton)
                     .fixedSize()
-                    .accessibilityLabel(L("Opções de \(trigger.title)", "\(trigger.title) options"))
+                    .accessibilityLabel(L("Opções de \(title)", "\(title) options"))
                 }
             }
             DisclosureGroup(isExpanded: $expanded) {
@@ -150,7 +156,7 @@ struct ActionMenu: View {
     let trigger: Trigger
     let kind: ClickKind
     let profile: String?
-    @State private var choosing = false
+    @ViewState private var choosing = false
 
     private var current: Action? { store.action(trigger, kind, profile: profile) }
     private var defaultTitle: String { profile == nil ? L("Padrão do sistema", "System default") : L("Igual ao geral", "Same as global") }

@@ -2,15 +2,13 @@
 
 # Mac Input Mapper – Free Mouse & Keyboard Remapper for Mac
 
-**One app. Full control.**
-
-Customize mouse buttons, remap keyboard keys, enable smooth scrolling and control mouse acceleration. Free, lightweight and open-source for macOS.
+Remap mouse buttons and special keyboard keys across macOS. Create global shortcuts, set per-app profiles and tune scrolling and pointer movement with a free, open-source native app.
 
 [![macOS build and tests](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml/badge.svg)](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml) [![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![macOS 13 or later](https://img.shields.io/badge/macOS-13%2B-blue.svg)](#system-requirements)
 
 **[Download for macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Support development](https://pixgg.com/Anglerson)
 
-**Current version — 1.0.** This release uses ad-hoc signing and has not been notarized. Hardware validation, Developer ID signing and notarization are tracked in the [release checklist](docs/RELEASE.md).
+**Current version — 1.0.0 (build 12).** This release uses ad-hoc signing and has not been notarized. Hardware validation, Developer ID signing and notarization are tracked in the [release checklist](docs/RELEASE.md).
 
 ![Native Mac Input Mapper mouse settings with button mappings and a connected Bluetooth mouse](docs/media/mouse.png)
 
@@ -27,7 +25,7 @@ Use it to create shortcuts for everyday work, give the same button different act
 | Feature | Available controls |
 | --- | --- |
 | Mouse button remapping | Assign extra buttons to shortcuts, system actions and navigation |
-| Keyboard key remapping | Capture a physical key or key combination and choose an action |
+| Keyboard key remapping | Detect a physical key, special key or combination and assign a global or per-app action |
 | Custom shortcuts | Configure keyboard combinations for supported mouse and keyboard inputs |
 | Mouse gestures | Configure double-click, hold and drag actions for supported buttons |
 | Smooth scrolling | Adjust wheel glide, scroll speed and scrolling direction |
@@ -46,7 +44,7 @@ Examples include a side button for Back or Forward, the middle button for Missio
 
 ## Keyboard remapping and custom shortcuts
 
-Open **Keyboard** and click a key on the visual keyboard to open the action catalog. Mapped keys are highlighted. Use **Record shortcut** for combinations or another physical layout, choose an action, then try it in your target application.
+Open **Keyboard** and click a key on the visual keyboard to open the action catalog. Mapped keys are highlighted. Use **Detect key** for special keys, combinations or another physical layout, choose an action, then try it in your target application.
 
 The action catalog includes screenshot controls, media playback, volume, screen locking, browser shortcuts, window layouts, opening an app or URL, and inserting text you explicitly configure. Search lets you find an action by its name.
 
@@ -54,11 +52,19 @@ Global rules follow the input signal. Keyboards that send the same signal share 
 
 ![Native Mac Input Mapper keyboard settings with clickable physical keys and highlighted mappings](docs/media/keyboard.png)
 
-### Screenshots with the Pebble K380s
+### Logitech special keys and global capture
 
-In **Keyboard › Screenshot options**, choose **Record a key to capture a region** and press the camera key. Test repeated captures in another app. If the keyboard exposes the camera key through a proprietary Logitech action, use **Use F9 to capture a region** and try **Fn + camera**.
+In **Keyboard › Special keys**, click an icon (desktop, search, back, dictation, emoji, camera, playback or volume), press that key on the keyboard **without Fn**, then choose an action. The app records the actual signal instead of assuming the camera is F9. The icon's name is saved with the rule and the actual signal appears as **Detected**. **Detect key** accepts any supported key or combination without filtering by brand.
 
-Screenshot actions send the native macOS screenshot shortcut. The system's screenshot settings determine where captures are saved. The physical K380s camera key still needs validation on this release candidate.
+Volume, playback and brightness use one macOS media identity to avoid duplicate HID/Quartz actions. Detection also accepts extended macOS key codes without requiring an entry in the ANSI/F1–F12 table.
+
+The helper reads Consumer HID and the vendor Consumer page (`0xFF0C`, advertised by the K380s), alongside macOS keyboard and media events. The new keyboard HID reader does not read letters or digits. Recording can continue while another application is focused; switch with the mouse to avoid recording the app-switching shortcut.
+
+Rules created in Keyboard are global, keep working with settings closed and support overrides in **Per app**. Keyboards sending the same signal share a rule. Mouse HID triggers remain independent of special keyboard keys.
+
+On the [Pebble Keys 2 K380s](https://support.logi.com/hc/en-us/articles/16170851777047-Getting-Started-Pebble-Keys-2-K380s), **Fn + Esc** switches between icons and F1–F12. **1/2/3 (Easy-Switch)** change the Bluetooth connection; they are outside the ten customizable action keys. The app does not change this firmware behavior.
+
+Screenshot actions send native macOS shortcuts and use the system's capture destination. Proprietary signals without a known Quartz equivalent can be detected without suppressing their original function. Use Diagnostics and test physical keys, repeats, reconnection and profiles before relying on a mapping. Build 12 adds the updated macOS permissions flow.
 
 ## Smooth scrolling and mouse acceleration
 
@@ -76,7 +82,7 @@ The Helper reapplies saved pointer settings during startup, when the session res
 
 1. Download **[MacInputMapper-1.0.0.zip](https://github.com/Anglersondev/mac-input-mapper/releases/download/v1.0.0/MacInputMapper-1.0.0.zip)** from the [release page](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0).
 2. Extract the archive, move **Mac Input Mapper.app** into **Applications**, and open it.
-3. In **Permissions**, review what your inputs need and grant **Accessibility** to **Mac Input Mapper Helper**.
+3. In **Permissions**, use **Allow helper** next to the required access and authorize **Mac Input Mapper Helper** in System Settings.
 4. Create a mapping in **Mouse** or **Keyboard**. A new configuration starts paused. Use the sidebar's play button to enable it.
 5. Enable **General › Open at login** to start the Helper automatically. Approve it in macOS Login Items if prompted.
 
@@ -96,11 +102,13 @@ Keep one remapper active while testing a mapping to avoid duplicated actions. Th
 
 | Permission | Purpose |
 | --- | --- |
-| Accessibility | Lets the Helper intercept mapped inputs and execute shortcuts or system actions |
-| Input Monitoring | Used for supported mouse buttons that expose keyboard, media or HID signals |
+| Remapping | Lets the helper modify inputs and send shortcuts. The pane’s name depends on the macOS version. |
+| Input Monitoring | Lets the helper read special keys and supported buttons that expose keyboard, media or HID signals. |
 | Login Items | Starts the Helper at login when you enable automatic startup |
 
-**Permissions** stays available at the top of the app, including after access is granted. Its window keeps both **Open Settings** buttons available. macOS may allow HID reading through Accessibility while showing no separate Input Monitoring entry. If separate approval is needed and the Helper is absent, use **Show Helper** and add that app using the + button in Input Monitoring. Normal screenshot actions use macOS keyboard shortcuts. Details about data handling are in [Privacy](PRIVACY.md).
+**Allow helper** opens the corresponding pane and reveals the current copy in Finder. When the helper reports that access is missing, the app attempts to clear its previous decision for that access. In System Settings, choose **Add (+)** and confirm with Touch ID or your password if asked. Use **Copy path** and **⇧⌘G** in the file picker to locate the current copy.
+
+On macOS 27.3, remapping access for general apps is under **System & App Protection Override**. Input Monitoring remains separate. Limiting control to specific apps can restrict global remapping. [Apple’s changes in macOS 27.3](https://developer.apple.com/news/?id=oqng0zjk)
 
 ## System requirements
 
