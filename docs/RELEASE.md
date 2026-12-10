@@ -2,7 +2,7 @@
 
 ## Current release
 
-**[Mac Input Mapper 1.0](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** (build 15) adds page zoom with a key + mouse wheel in web browsers, reapplies the saved pointer speed when a mouse reconnects, detects special keyboard keys and supports global mappings, with a permissions setup that opens the correct macOS panels and can clear outdated Helper permission records. A Universal ZIP and SHA-256 checksum accompany the release. The package uses ad-hoc signing and has not been notarized.
+**[Mac Input Mapper 1.0](https://github.com/Anglersondev/mac-input-mapper/releases/latest)** (build 15) adds page zoom with a key + mouse wheel in web browsers, reapplies the saved pointer speed when a mouse reconnects, detects special keyboard keys and supports global mappings, with a permissions setup that opens the correct macOS panels and can clear outdated Helper permission records. A Universal ZIP and SHA-256 checksum accompany the release. The package uses ad-hoc signing and has not been notarized.
 
 The workflow runs XCTest, Universal compilation and packaging on both architectures. [View macOS CI runs](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml).
 
@@ -38,6 +38,6 @@ Set `SIGN_IDENTITY` to a valid Developer ID Application identity. Build with `UN
 
 ## Português (Brasil)
 
-A versão [1.0](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0) (compilação 15) acrescenta o zoom de página com tecla + rodinha nos navegadores, reaplica a velocidade do ponteiro quando o mouse reconecta, detecta teclas especiais, aplica regras globais e abre os painéis de permissões corretos para o Helper no macOS. O pacote Universal usa assinatura ad hoc. A notarização e a validação física completa permanecem pendentes. A autorização e a instalação desta atualização ficam a cargo do usuário.
+A versão [1.0](https://github.com/Anglersondev/mac-input-mapper/releases/latest) (compilação 15) acrescenta o zoom de página com tecla + rodinha nos navegadores, reaplica a velocidade do ponteiro quando o mouse reconecta, detecta teclas especiais, aplica regras globais e abre os painéis de permissões corretos para o Helper no macOS. O pacote Universal usa assinatura ad hoc. A notarização e a validação física completa permanecem pendentes. A autorização e a instalação desta atualização ficam a cargo do usuário.
 
 A matriz acima registra os testes de hardware, retomada de sessão, consumo e distribuição que ainda precisam ser concluídos.

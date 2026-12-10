@@ -1,6 +1,6 @@
 # GitHub publication
 
-The public release is [Mac Input Mapper 1.0.0](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0). Build 12 includes global special key remapping and the updated Helper permissions flow. The release has one Universal ZIP and its SHA-256 checksum. The tag identifies the source for both English and Brazilian Portuguese documentation and the app.
+The public release is [Mac Input Mapper 1.0](https://github.com/Anglersondev/mac-input-mapper/releases/latest) (build 15, tag `v1.0.0-build.15`). Earlier builds no longer have releases; their tags remain. The release has a Universal DMG and ZIP with SHA-256 checksums. The tag identifies the source for both English and Brazilian Portuguese documentation and the app.
 
 GitHub About description
 
