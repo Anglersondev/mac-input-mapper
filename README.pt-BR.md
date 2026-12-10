@@ -14,6 +14,15 @@ Remapeie botões do mouse e teclas especiais no macOS. Crie atalhos globais, con
 
 ## O que é o Mac Input Mapper?
 
+O Mac Input Mapper faz qualquer mouse e teclado parecerem feitos para o seu Mac. É um app nativo, grátis e de código aberto que reúne todos os botões do mouse, teclas especiais, rodinha e ajustes do ponteiro em uma só janela — sem software do fabricante, sem conta e sem telemetria.
+
+- **Todo botão vira algo útil.** Botões laterais voltam e avançam, o clique da rodinha abre o Mission Control, e segurar ou arrastar pode organizar janelas, tirar capturas ou rodar qualquer atalho.
+- **Atalhos que mudam com o app.** O mesmo botão pode copiar no editor, fechar a aba no Safari e tocar/pausar no Música.
+- **Teclas especiais de verdade.** Câmera, emoji, ditado e mídia de teclados como o Logitech Pebble K380s são capturadas pelo sinal real e mapeadas no sistema todo.
+- **Rolagem e zoom do seu jeito.** Rolagem suave, invertida e com velocidade ajustável, e Control + rodinha para dar zoom nas páginas, que voltam ao normal ao recarregar.
+- **Velocidade do ponteiro precisa.** Defina a velocidade por DPI equivalente e desligue a aceleração do mouse.
+- **Leve e privado.** Um Helper nativo pequeno roda em segundo plano; tudo fica no seu Mac.
+
 O Mac Input Mapper reúne a personalização de mouse e teclado em um aplicativo nativo para macOS. Transforme um botão extra em atalho, atribua uma tecla física a uma ação do sistema, ajuste a rolagem e configure o movimento do ponteiro na mesma janela.
 
 O aplicativo foi escrito em Swift com interface SwiftUI. Um Helper nativo separado trata as entradas em segundo plano. Ao fechar os ajustes, a interface encerra e o Helper continua aplicando as regras. O idioma padrão é inglês, com Português (Brasil) disponível nas configurações.
