@@ -16,6 +16,11 @@ enum ConfigMerge {
         result.scroll.speed = value(base.scroll.speed, local.scroll.speed, disk.scroll.speed)
         result.scroll.smooth = value(base.scroll.smooth, local.scroll.smooth, disk.scroll.smooth)
         result.scroll.reverse = value(base.scroll.reverse, local.scroll.reverse, disk.scroll.reverse)
+        // Every ScrollSettings field must be listed: a missing one is silently reverted on save.
+        result.scroll.pageZoom = value(base.scroll.pageZoom, local.scroll.pageZoom, disk.scroll.pageZoom)
+        result.scroll.pageZoomModifier = value(base.scroll.pageZoomModifier, local.scroll.pageZoomModifier, disk.scroll.pageZoomModifier)
+        result.scroll.pageZoomReverse = value(base.scroll.pageZoomReverse, local.scroll.pageZoomReverse, disk.scroll.pageZoomReverse)
+        result.scroll.pageZoomReset = value(base.scroll.pageZoomReset, local.scroll.pageZoomReset, disk.scroll.pageZoomReset)
         result.pointer.custom = value(base.pointer.custom, local.pointer.custom, disk.pointer.custom)
         result.pointer.acceleration = value(base.pointer.acceleration, local.pointer.acceleration, disk.pointer.acceleration)
         result.pointer.speed = value(base.pointer.speed, local.pointer.speed, disk.pointer.speed)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 — Page zoom setting fix (build 15)
+
+- The Page zoom switch and its options now stay on. Saving merged only the older scrolling fields into the file, so the new ones went back to their defaults on every save and the Helper never saw the feature enabled.
+
+## 1.0.0 — Correção do ajuste de zoom de página (compilação 15)
+
+A chave Zoom de página e as opções dela agora ficam ligadas. A gravação copiava só os campos antigos da rolagem, então os novos voltavam ao padrão a cada gravação e o Helper nunca via o recurso ligado.
+
 ## 1.0.0 — Page zoom with the mouse wheel (build 14)
 
 - In web browsers (Safari, Chrome, Edge, Firefox, Arc, Brave, Opera, Vivaldi, Zen), hold Control and turn the mouse wheel to zoom the page: up enlarges, down shrinks, with natural scrolling on or off.

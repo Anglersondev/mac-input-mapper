@@ -203,6 +203,39 @@ final class ConfigStoreTests: XCTestCase {
         XCTAssertEqual(helper.action(.button(4), .click, profile: name), .forward)
     }
 
+    /// A chave do zoom de página voltava a desligada a cada gravação: o merge não copiava os campos novos.
+    func testPageZoomSettingsSurviveSave() throws {
+        try ConfigFile.write(Config(), to: url)
+        let app = ConfigStore(url: url, saveDelay: 60)
+        let helper = ConfigStore(url: url)
+        app.config.scroll.pageZoom = true
+        app.config.scroll.pageZoomModifier = .option
+        app.config.scroll.pageZoomReverse = true
+        app.config.scroll.pageZoomReset = false
+        helper.config.scroll.speed = 2
+        app.flush()
+        helper.reload()
+        XCTAssertTrue(helper.config.scroll.pageZoom)
+        XCTAssertEqual(helper.config.scroll.pageZoomModifier, .option)
+        XCTAssertTrue(helper.config.scroll.pageZoomReverse)
+        XCTAssertFalse(helper.config.scroll.pageZoomReset)
+        XCTAssertEqual(helper.config.scroll.speed, 2)
+        XCTAssertEqual(app.config.scroll, helper.config.scroll)
+    }
+
+    /// Todo campo de ScrollSettings mudado só localmente sobrevive ao merge.
+    func testMergeKeepsEveryLocalScrollField() {
+        var local = Config()
+        local.scroll.smooth.toggle()
+        local.scroll.reverse.toggle()
+        local.scroll.speed = 2
+        local.scroll.pageZoom.toggle()
+        local.scroll.pageZoomModifier = .command
+        local.scroll.pageZoomReverse.toggle()
+        local.scroll.pageZoomReset.toggle()
+        XCTAssertEqual(ConfigMerge.apply(base: Config(), local: local, disk: Config()).scroll, local.scroll)
+    }
+
     func testReferenceDPIAndPointerSpeedMergeAcrossWriters() throws {
         try ConfigFile.write(Config(), to: url)
         let app = ConfigStore(url: url, saveDelay: 60)
