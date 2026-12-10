@@ -48,10 +48,15 @@ final class PointerManager {
         }
     }
 
+    /// Mouse novo ou reconectado. O serviço HID do mouse aparece um pouco depois do dispositivo,
+    /// e o macOS ainda grava a velocidade padrão nele logo em seguida (no Bluetooth, às vezes
+    /// vários segundos depois). Cada tentativa só grava se o valor lido for diferente.
+    static let arrivalRetries: [TimeInterval] = [0.3, 1.5, 4.0, 8.0, 15.0]
+
     func reapplySoon() {
         guard settings.custom else { return }
         reapplications.forEach { $0.cancel() }
-        reapplications = [0.3, 1.5, 4.0].map { delay in
+        reapplications = Self.arrivalRetries.map { delay in
             scheduler.schedule(after: delay) { [weak self] in self?.apply() }
         }
     }
@@ -168,7 +173,6 @@ private final class HIDPointerDriver: PointerDriver {
     private static let accelerationKeys = ["HIDMouseAcceleration", "HIDPointerAcceleration"] as [CFString]
     private static let resolutionKey = "HIDPointerResolution" as CFString
 
-    private var client: IOHIDEventSystemClient?
     private var eventStatus: UInt32 = 0
     private var touched = false
     private var touchedLegacy = false
@@ -186,19 +190,20 @@ private final class HIDPointerDriver: PointerDriver {
     func refreshConnection() { closeConnections() }
 
     private func closeConnections() {
-        client = nil
         if eventStatus != 0 {
             Self.legacy?.close(eventStatus)
             eventStatus = 0
         }
     }
 
-    private func copyServices() -> CFArray? {
-        if client == nil { client = IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault) }
-        guard let client else { return nil }
-        if let services = IOHIDEventSystemClientCopyServices(client) { return services }
-        self.client = nil
-        return nil
+    /// Um cliente novo a cada aplicação. O cliente simples não é agendado em run loop nem em
+    /// fila, então não processa os avisos de serviço adicionado/removido: guardado entre uma
+    /// aplicação e outra, ele continuava listando o serviço do mouse antigo e nunca via o do mouse
+    /// reconectado. Criar um custa pouco e só acontece em mudança de ajuste, reconexão ou wake.
+    private func copyServices() -> (client: IOHIDEventSystemClient, services: CFArray)? {
+        let client: IOHIDEventSystemClient? = IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
+        guard let client, let services = IOHIDEventSystemClientCopyServices(client) else { return nil }
+        return (client, services)
     }
 
     private func setSystemPointer(acceleration: Int, resolution: Int) -> Bool {
@@ -235,7 +240,9 @@ private final class HIDPointerDriver: PointerDriver {
         // 1. Por mouse.
         var names: [String] = []
         var serviceOK = true
-        if let services = copyServices() {
+        if let connection = copyServices() {
+            let services = connection.services
+            defer { withExtendedLifetime(connection.client) {} }
             for i in 0 ..< CFArrayGetCount(services) {
                 guard let raw = CFArrayGetValueAtIndex(services, i) else { continue }
                 let object = Unmanaged<CFTypeRef>.fromOpaque(raw).takeUnretainedValue()

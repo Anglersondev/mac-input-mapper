@@ -33,9 +33,9 @@ final class PointerManagerTests: XCTestCase {
         pointer.update(saved)
         XCTAssertEqual(driver.applications, [saved])
         scheduler.advance(by: 11)
-        XCTAssertEqual(driver.applications, Array(repeating: saved, count: 4))
+        XCTAssertEqual(driver.applications, Array(repeating: saved, count: 5))
         scheduler.advance(by: 60)
-        XCTAssertEqual(driver.applications, Array(repeating: saved, count: 6))
+        XCTAssertEqual(driver.applications, Array(repeating: saved, count: 8))
         XCTAssertEqual(scheduler.pendingCount, 0)
     }
 
@@ -56,6 +56,26 @@ final class PointerManagerTests: XCTestCase {
         scheduler.advance(by: 0.2)
         XCTAssertEqual(driver.applications.count, beforeLoginRetry + 1)
         XCTAssertEqual(driver.applications.last, saved)
+    }
+
+    func testReconnectedMouseIsReappliedUntilTheLateSystemDefault() {
+        let driver = TestDriver()
+        let scheduler = FakeScheduler()
+        let pointer = PointerManager(driver: driver, scheduler: scheduler)
+        var saved = PointerSettings()
+        saved.custom = true
+        saved.acceleration = false
+        pointer.update(saved)
+        scheduler.advance(by: 60)
+
+        let before = driver.applications.count
+        driver.mouseArrived?()
+        scheduler.advance(by: 14.9)
+        XCTAssertEqual(driver.applications.count, before + 4)
+        scheduler.advance(by: 0.2)
+        XCTAssertEqual(driver.applications.count, before + 5)
+        XCTAssertEqual(driver.applications.last, saved)
+        XCTAssertEqual(scheduler.pendingCount, 0)
     }
 
     func testResumingSessionImmediatelyReopensDriverAndRestartsBoundedRetries() {

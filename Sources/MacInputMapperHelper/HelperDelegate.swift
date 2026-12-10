@@ -84,6 +84,11 @@ final class HelperDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         enabled.target = self
         enabled.state = core.store.config.enabled ? .on : .off
         menu.addItem(enabled)
+        if core.store.config.enabled && core.store.config.pointer.custom {
+            let reapply = NSMenuItem(title: L("Reaplicar velocidade do ponteiro", "Reapply pointer speed"), action: #selector(reapplyPointer), keyEquivalent: "")
+            reapply.target = self
+            menu.addItem(reapply)
+        }
         menu.addItem(.separator())
         let settings = NSMenuItem(title: L("Ajustes…", "Settings…"), action: #selector(openSettings), keyEquivalent: ",")
         settings.target = self
@@ -94,6 +99,11 @@ final class HelperDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func toggleEnabled() {
         core.store.config.enabled.toggle()
+    }
+
+    /// Atalho para quando o mouse voltou devagar: o mesmo caminho do botão Reaplicar dos ajustes.
+    @objc private func reapplyPointer() {
+        core.pointer.sessionDidResume()
     }
 
     @objc private func openSettings() {
