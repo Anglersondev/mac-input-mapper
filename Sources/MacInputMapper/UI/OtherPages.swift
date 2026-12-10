@@ -30,6 +30,13 @@ struct ScrollPage: View {
                     Image(systemName: "hare").foregroundStyle(.secondary).accessibilityHidden(true)
                 }
             }
+            Divider()
+            SettingRow(title: L("Zoom com ⌃ + rodinha", "Zoom with ⌃ + wheel"),
+                       detail: L("Nos navegadores, segure Control e gire a rodinha para aumentar a página. Ela volta ao tamanho normal ao recarregar, fechar ou trocar de aba.",
+                                 "In web browsers, hold Control and turn the wheel to enlarge the page. It returns to normal size when you reload, close or switch tabs."),
+                       symbol: "plus.magnifyingglass") {
+                Toggle(L("Zoom com ⌃ + rodinha", "Zoom with ⌃ + wheel"), isOn: $store.config.scroll.pageZoom).toggleStyle(.switch).labelsHidden()
+            }
         }
     }
 }

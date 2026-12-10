@@ -45,6 +45,8 @@ public struct ScrollSettings: Codable, Hashable {
     public var smooth = true
     public var reverse = false
     public var speed = 1.0
+    /// ⌃ + rodinha aproxima a página nos navegadores; ela volta ao normal ao recarregar ou sair.
+    public var pageZoom = false
 
     public init() {}
 
@@ -53,6 +55,7 @@ public struct ScrollSettings: Codable, Hashable {
         smooth = (try? c.decodeIfPresent(Bool.self, forKey: .smooth)) ?? smooth
         reverse = (try? c.decodeIfPresent(Bool.self, forKey: .reverse)) ?? reverse
         speed = clamp((try? c.decodeIfPresent(Double.self, forKey: .speed)) ?? speed, Self.speedRange, fallback: 1)
+        pageZoom = (try? c.decodeIfPresent(Bool.self, forKey: .pageZoom)) ?? pageZoom
     }
 }
 

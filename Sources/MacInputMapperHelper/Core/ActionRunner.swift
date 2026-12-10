@@ -90,6 +90,12 @@ enum ActionRunner {
         return e
     }
 
+    /// Reenvia um evento interceptado, marcado para o nosso tap não lê-lo de novo.
+    static func repost(_ event: CGEvent) {
+        guard let copy = event.copy() else { return }
+        mark(copy).post(tap: .cghidEventTap)
+    }
+
     static func key(_ code: CGKeyCode, _ flags: CGEventFlags) {
         for down in [true, false] { keyEvent(code, flags, down: down) }
     }
