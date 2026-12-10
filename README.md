@@ -193,6 +193,7 @@ The app is written to `build/Mac Input Mapper.app`. Build a Universal app, run t
 UNIVERSAL=1 ./scripts/build-app.sh
 swift test
 ./scripts/package.sh 1.0.0
+./scripts/dmg.sh
 ```
 
 Local builds use ad-hoc signing. Set `SIGN_IDENTITY` to a valid certificate name for a consistent signing identity. Developer ID signing and notarization instructions are in the [distribution guide](docs/RELEASE.md). Keep signing credentials outside the repository.

@@ -1,5 +1,5 @@
 name: Release
-# Manual: rebuilds an existing release tag on macOS and replaces its ZIP and checksum.
+# Manual: rebuilds an existing release tag on macOS and replaces its ZIP, DMG and checksums.
 on:
   workflow_dispatch:
     inputs:
@@ -21,7 +21,8 @@ jobs:
       - run: ./scripts/package.sh
         env:
           ALLOW_UNNOTARIZED_PACKAGE: '1'
-      - run: gh release upload "$TAG" build/dist/*.zip build/dist/*.sha256 --clobber
+      - run: ./scripts/dmg.sh
+      - run: gh release upload "$TAG" build/dist/*.zip build/dist/*.dmg build/dist/*.sha256 --clobber
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}

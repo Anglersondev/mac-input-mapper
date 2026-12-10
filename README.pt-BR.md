@@ -193,6 +193,7 @@ O resultado fica em `build/Mac Input Mapper.app`. Use os comandos abaixo para co
 UNIVERSAL=1 ./scripts/build-app.sh
 swift test
 ./scripts/package.sh 1.0.0
+./scripts/dmg.sh
 ```
 
 Builds locais usam assinatura ad hoc. Defina `SIGN_IDENTITY` com um certificado válido para manter uma identidade consistente. As instruções de Developer ID e notarização estão no [guia de distribuição](docs/RELEASE.md). Guarde as credenciais fora do repositório.
