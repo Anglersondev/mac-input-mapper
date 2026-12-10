@@ -59,6 +59,23 @@ final class PageZoomTests: XCTestCase {
         XCTAssertEqual(pressed.last?.0, 27)
     }
 
+    func testConfigurableKeyDirectionAndReset() throws {
+        let zoom = makeZoom()
+        var s = ScrollSettings()
+        s.pageZoom = true
+        s.pageZoomModifier = .option
+        s.pageZoomReverse = true
+        s.pageZoomReset = false
+        zoom.apply(s, active: true)
+        XCTAssertFalse(zoom.handleScroll(try wheel(1)), "⌃ não vale mais")
+        XCTAssertTrue(zoom.handleScroll(try wheel(1, .maskAlternate)))
+        XCTAssertEqual(pressed.map(\.0), [27], "invertido: para cima diminui")
+        XCTAssertFalse(zoom.isZoomed, "sem voltar sozinho, o teclado não é observado")
+        XCTAssertFalse(zoom.handleKey(.keyDown, try keyDown(15, .maskCommand)))
+        zoom.apply(s, active: false)
+        XCTAssertFalse(zoom.handleScroll(try wheel(1, .maskAlternate)))
+    }
+
     func testPassesThroughWithoutControlOutsideBrowsersOrWhenOff() throws {
         let zoom = makeZoom()
         XCTAssertFalse(zoom.handleScroll(try wheel(1, [])))
@@ -121,5 +138,9 @@ final class PageZoomTests: XCTestCase {
         XCTAssertFalse(old.pageZoom)
         let on = try JSONDecoder().decode(ScrollSettings.self, from: Data(#"{"pageZoom":true}"#.utf8))
         XCTAssertTrue(on.pageZoom)
+        XCTAssertEqual(on.pageZoomModifier, .control)
+        XCTAssertTrue(on.pageZoomReset)
+        let bad = try JSONDecoder().decode(ScrollSettings.self, from: Data(#"{"pageZoomModifier":"hyper"}"#.utf8))
+        XCTAssertEqual(bad.pageZoomModifier, .control, "valor desconhecido volta ao padrão")
     }
 }

@@ -350,7 +350,7 @@ final class MouseCore {
     private func applyConfig() {
         let config = store.config
         scroll.update(config.scroll)
-        pageZoom.enabled = config.enabled && config.scroll.pageZoom
+        pageZoom.apply(config.scroll, active: config.enabled)
         var pointerSettings = config.pointer
         if !config.enabled { pointerSettings.custom = false }
         pointer.update(pointerSettings)

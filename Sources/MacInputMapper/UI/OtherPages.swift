@@ -30,12 +30,38 @@ struct ScrollPage: View {
                     Image(systemName: "hare").foregroundStyle(.secondary).accessibilityHidden(true)
                 }
             }
-            Divider()
-            SettingRow(title: L("Zoom com ⌃ + rodinha", "Zoom with ⌃ + wheel"),
-                       detail: L("Nos navegadores, segure Control e gire a rodinha para aumentar a página. Ela volta ao tamanho normal ao recarregar, fechar ou trocar de aba.",
-                                 "In web browsers, hold Control and turn the wheel to enlarge the page. It returns to normal size when you reload, close or switch tabs."),
+        }
+        Card {
+            SettingRow(title: L("Zoom de página", "Page zoom"),
+                       detail: L("Nos navegadores, segure a tecla e gire a rodinha: para cima aumenta, para baixo diminui.",
+                                 "In web browsers, hold the key and turn the wheel: up enlarges, down shrinks."),
                        symbol: "plus.magnifyingglass") {
-                Toggle(L("Zoom com ⌃ + rodinha", "Zoom with ⌃ + wheel"), isOn: $store.config.scroll.pageZoom).toggleStyle(.switch).labelsHidden()
+                Toggle(L("Zoom de página", "Page zoom"), isOn: $store.config.scroll.pageZoom).toggleStyle(.switch).labelsHidden()
+            }
+            if store.config.scroll.pageZoom {
+                Divider()
+                SettingRow(title: L("Tecla", "Key"), detail: L("Segurada junto com a rodinha.", "Held while turning the wheel."), symbol: "command") {
+                    Picker(L("Tecla", "Key"), selection: $store.config.scroll.pageZoomModifier) {
+                        Text(L("⌃ Control", "⌃ Control")).tag(PageZoomModifier.control)
+                        Text(L("⌥ Option", "⌥ Option")).tag(PageZoomModifier.option)
+                        Text(L("⌘ Command", "⌘ Command")).tag(PageZoomModifier.command)
+                    }
+                    .labelsHidden()
+                    .frame(width: 160)
+                }
+                Divider()
+                SettingRow(title: L("Inverter direção do zoom", "Reverse zoom direction"),
+                           detail: L("Rodinha para baixo aumenta e para cima diminui.", "Wheel down enlarges and wheel up shrinks."),
+                           symbol: "arrow.up.arrow.down") {
+                    Toggle(L("Inverter direção do zoom", "Reverse zoom direction"), isOn: $store.config.scroll.pageZoomReverse).toggleStyle(.switch).labelsHidden()
+                }
+                Divider()
+                SettingRow(title: L("Voltar ao normal sozinho", "Reset automatically"),
+                           detail: L("A página volta ao tamanho normal ao recarregar (⌘R), fechar ou trocar de aba.",
+                                     "The page returns to normal size when you reload (⌘R), close or switch tabs."),
+                           symbol: "arrow.uturn.backward") {
+                    Toggle(L("Voltar ao normal sozinho", "Reset automatically"), isOn: $store.config.scroll.pageZoomReset).toggleStyle(.switch).labelsHidden()
+                }
             }
         }
     }

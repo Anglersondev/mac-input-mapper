@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import MacInputMapperShared
 
-/// ⌃ + rodinha vira ⌘+ / ⌘− nos navegadores. É zoom para ler: a página volta ao tamanho normal
+/// Tecla (⌃ por padrão) + rodinha vira ⌘+ / ⌘− nos navegadores. É zoom para ler: a página volta ao tamanho normal
 /// (⌘0) antes de recarregar, fechar a aba, trocar de aba ou voltar/avançar, para o navegador não
 /// guardar o zoom daquele site.
 ///
@@ -35,6 +35,19 @@ final class PageZoom {
     var enabled = false {
         didSet { if !enabled { forget() } }
     }
+    var modifier: CGEventFlags = .maskControl
+    var reverse = false
+    /// Desligado, o zoom fica até o usuário mudar e o teclado nunca é observado.
+    var autoReset = true {
+        didSet { if !autoReset { forget() } }
+    }
+
+    func apply(_ settings: ScrollSettings, active: Bool) {
+        modifier = CGEventFlags(rawValue: settings.pageZoomModifier.flags)
+        reverse = settings.pageZoomReverse
+        autoReset = settings.pageZoomReset
+        enabled = active && settings.pageZoom
+    }
     /// Avisado quando `isZoomed` muda, para ligar ou desligar o tap de teclado.
     var onZoomedChange: (() -> Void)?
 
@@ -54,7 +67,7 @@ final class PageZoom {
     func handleScroll(_ event: CGEvent) -> Bool {
         guard enabled,
               event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0,
-              event.flags.intersection(Self.modifierMask) == .maskControl,
+              event.flags.intersection(Self.modifierMask) == modifier,
               let app = env.frontApp(), Self.browsers.contains(app)
         else {
             pendingLines = 0
@@ -68,7 +81,7 @@ final class PageZoom {
         let whole = event.getIntegerValueField(.scrollWheelEventDeltaAxis1)
         let raw = whole != 0 ? Double(whole) : event.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1)
         // Positivo = rodinha girada para cima, seja qual for a direção de rolagem do sistema.
-        let lines = env.naturalScrolling() ? -raw : raw
+        let lines = env.naturalScrolling() != reverse ? -raw : raw
         // Rodinhas de alta resolução mandam frações: um passo de zoom por linha inteira.
         // Um giro na direção contrária descarta a sobra da direção anterior.
         if lines * pendingLines < 0 { pendingLines = 0 }
@@ -78,7 +91,7 @@ final class PageZoom {
             let zoomIn = pendingLines > 0
             env.press(env.keyCode(zoomIn ? .zoomIn : .zoomOut), .maskCommand)
             pendingLines -= zoomIn ? 1 : -1
-            setSteps(steps + (zoomIn ? 1 : -1))
+            if autoReset { setSteps(steps + (zoomIn ? 1 : -1)) }
         }
         return true
     }
