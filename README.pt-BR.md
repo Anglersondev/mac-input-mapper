@@ -6,7 +6,7 @@ Remapeie botões do mouse e teclas especiais no macOS. Crie atalhos globais, con
 
 [![Compilação e testes no macOS](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml/badge.svg)](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml) [![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![macOS 13 ou posterior](https://img.shields.io/badge/macOS-13%2B-blue.svg)](#requisitos-do-sistema)
 
-**[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
+**[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/latest)** · [Site](https://anglersondev.github.io/mac-input-mapper/pt-br/) · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
 
 **Versão atual — 1.0.0 (compilação 15).** Esta versão usa assinatura ad hoc e ainda não foi notarizada. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
 
@@ -80,8 +80,8 @@ O Helper reaplica os ajustes salvos durante sua inicialização, ao retomar a se
 
 ## Download e instalação
 
-1. Baixe **[MacInputMapper-1.0.0.zip](https://github.com/Anglersondev/mac-input-mapper/releases/download/v1.0.0/MacInputMapper-1.0.0.zip)** pela [página da versão](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0).
-2. Extraia o arquivo, mova **Mac Input Mapper.app** para **Aplicativos** e abra-o.
+1. Baixe **[MacInputMapper-1.0.0.dmg](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.0.0.dmg)** (ou o [ZIP](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.0.0.zip)) pela [versão mais recente](https://github.com/Anglersondev/mac-input-mapper/releases/latest).
+2. Abra o DMG, arraste o **Mac Input Mapper.app** para **Aplicativos** e abra-o.
 3. Em **Permissões**, use **Autorizar Helper** ao lado do acesso necessário e autorize o **Mac Input Mapper Helper** nos Ajustes do Sistema.
 4. Crie um mapeamento em **Mouse** ou **Teclado**. Uma configuração nova começa pausada. Use o botão de reprodução da barra lateral para ativar.
 5. Ative **Geral › Abrir ao ligar o Mac** para iniciar o Helper automaticamente. Autorize em Itens de Início do macOS se o sistema solicitar.

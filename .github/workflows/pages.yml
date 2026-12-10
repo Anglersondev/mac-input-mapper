@@ -1,0 +1,32 @@
+name: Website
+# Publishes website/ to GitHub Pages with indexable metadata, sitemap and robots.txt.
+on:
+  push:
+    branches: [main]
+    paths: [website/**, docs/media/**, Resources/AppIcon.svg, .github/workflows/pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: >
+          python3 website/build.py
+          --base-url "https://anglersondev.github.io/mac-input-mapper/"
+          --download-url "https://github.com/Anglersondev/mac-input-mapper/releases/latest"
+          --repo-url "https://github.com/Anglersondev/mac-input-mapper"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
