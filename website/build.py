@@ -10,8 +10,8 @@ from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent
 REPO = "https://github.com/Anglersondev/mac-input-mapper"
-TITLE = "Mac Input Mapper – Free Mouse & Keyboard Remapper for Mac"
-DESCRIPTION = "Remap mouse buttons and special keyboard keys across macOS. Set global shortcuts, app profiles and smooth scrolling with a free, open-source Mac utility."
+TITLE = "Mac Input Mapper – Free Mouse Button & Keyboard Remapper for Mac"
+DESCRIPTION = "Free, open-source Mac app to remap mouse side buttons and keyboard keys, zoom pages with Control + scroll wheel, and set smooth scrolling and mouse DPI."
 DONATE = "https://pixgg.com/Anglerson"
 SITE = "https://anglerson.com.br/"
 
@@ -28,12 +28,13 @@ COPY = {
             ("Mouse buttons and gestures", "Map extra clicks, double-clicks, holds and drag gestures to shortcuts or system actions."),
             ("Keyboard remapping", "Detect special keys and map their actual signals, including camera and media keys. Apply rules globally or override them per app."),
             ("Smooth scrolling", "Adjust wheel speed and direction or enable smooth scrolling."),
-            ("Pointer control", "Adjust pointer speed and mouse acceleration on supported devices."),
+            ("Scroll wheel page zoom", "Hold Control, Option or Command and turn the wheel to zoom web pages in Safari, Chrome, Firefox, Edge, Arc and Brave. Reload to return to normal size."),
+            ("Mouse DPI and acceleration", "Turn off mouse acceleration and choose an equivalent DPI. The speed comes back by itself after sleep or when the mouse reconnects."),
             ("Profiles by app", "Set different actions for the same input in different apps."),
             ("Native background helper", "Close the settings window while the helper runs. Turn on Open at login if you want it to start quietly."),
         ],
         "install": "Installation", "steps": [
-            "Download the verified ZIP, unzip it and move Mac Input Mapper to Applications.",
+            "Download the DMG, open it and drag Mac Input Mapper to Applications. A ZIP is also available.",
             "Open Permissions and select Allow helper. In the macOS pane, add the current Helper and confirm with Touch ID or your Mac password if asked. Allow Input Monitoring for special keys and HID buttons.",
             "Record a key or detect a mouse button, then choose an action. Apply a per-app profile from App profiles.",
         ],
@@ -45,6 +46,10 @@ COPY = {
         "faq": "Frequently asked questions",
         "questions": [
             ("Can I map mouse buttons to keyboard shortcuts?", "Yes, for buttons exposed as mouse events or supported HID input."),
+            ("How do I use the side buttons of my mouse on a Mac?", "Open Mouse, select Detect button, press the side button and choose Back, Forward or any shortcut. Side buttons that arrive as media keys or keyboard shortcuts are supported too."),
+            ("How do I zoom web pages with Control + scroll wheel on a Mac?", "Turn on Scrolling › Page zoom, hold Control and turn the wheel up to zoom in or down to zoom out."),
+            ("How do I change mouse DPI or sensitivity on a Mac?", "In Pointer, enter the DPI selected on your mouse and choose an equivalent DPI such as 800, 1600 or 3200."),
+            ("Does it run on Apple silicon and Intel Macs?", "Yes. It is a Universal app for macOS 13 Ventura or later."),
             ("Can I disable mouse acceleration on Mac?", "Open Pointer and enable custom pointer settings. Driver support varies by device."),
             ("Can I remap Logitech Pebble K380s special keys?", "Press an icon key in action mode to capture the signal macOS receives. Easy-Switch 1, 2 and 3 change devices on the keyboard. Some proprietary signals can keep their original action."),
         ],
@@ -52,7 +57,7 @@ COPY = {
     },
     "pt-BR": {
         "skip": "Ir para o conteúdo", "other": "English", "title": "Mac Input Mapper – Remapeador grátis de mouse e teclado para Mac",
-        "description": "Remapeie botões do mouse e teclas especiais no Mac. Crie atalhos globais, perfis por app e ajuste a rolagem suave. Grátis e de código aberto para macOS.",
+        "description": "App grátis e de código aberto para Mac: remapeie botões laterais do mouse e teclas, dê zoom com Control + rodinha e ajuste rolagem suave e DPI.",
         "headline": "Remapeie mouse e teclado no Mac", "slogan": "Atalhos globais, teclas especiais e perfis por app",
         "download": "Baixar para macOS", "github": "Ver no GitHub", "features": "Recursos",
         "pending": "O download estável ficará disponível após a validação de hardware e assinatura.",
@@ -63,12 +68,13 @@ COPY = {
             ("Botões e gestos do mouse", "Atribua atalhos e ações a cliques extras, cliques duplos, pressões longas e gestos de arrastar."),
             ("Remapeamento de teclado", "Detecte o sinal real das teclas especiais, como câmera e mídia. Aplique ações globais ou defina exceções por aplicativo."),
             ("Rolagem suave", "Ajuste a velocidade e direção da roda ou ative a rolagem suave."),
-            ("Controle do ponteiro", "Ajuste a velocidade e a aceleração em dispositivos compatíveis."),
+            ("Zoom de página com a rodinha", "Segure Control, Option ou Command e gire a rodinha para dar zoom no Safari, Chrome, Firefox, Edge, Arc e Brave. Recarregue para voltar ao normal."),
+            ("DPI e aceleração do mouse", "Desligue a aceleração e escolha um DPI equivalente. A velocidade volta sozinha depois do repouso ou quando o mouse reconecta."),
             ("Perfis por app", "Defina uma ação diferente para a mesma tecla ou botão em cada aplicativo."),
             ("Helper nativo", "Feche os ajustes e mantenha o Helper em execução. Ative o início automático se quiser que ele abra em segundo plano."),
         ],
         "install": "Instalação", "steps": [
-            "Baixe o ZIP verificado, descompacte e mova o Mac Input Mapper para Aplicativos.",
+            "Baixe o DMG, abra e arraste o Mac Input Mapper para Aplicativos. Também há um ZIP.",
             "Abra Permissões e escolha Autorizar Helper. Adicione o Helper atual no painel do macOS e confirme com Touch ID ou senha se solicitado. Libere Monitoração de Entrada para teclas especiais e botões HID.",
             "Grave uma tecla ou detecte um botão do mouse e escolha a ação. Use Perfis por app para regras específicas.",
         ],
@@ -80,6 +86,9 @@ COPY = {
         "faq": "Perguntas frequentes",
         "questions": [
             ("Posso usar um botão do mouse como atalho do teclado?", "Sim, se o macOS expuser o clique ou o sinal HID for compatível."),
+            ("Como usar os botões laterais do mouse no Mac?", "Abra Mouse, use Detectar botão, aperte o botão lateral e escolha Voltar, Avançar ou qualquer atalho."),
+            ("Como dar zoom com Control + rodinha no Mac?", "Ative Rolagem › Zoom de página, segure Control e gire a rodinha para cima para aumentar ou para baixo para diminuir."),
+            ("Como mudar o DPI do mouse no Mac?", "Em Ponteiro, informe o DPI selecionado no mouse e escolha um DPI equivalente, como 800, 1600 ou 3200."),
             ("Posso desligar a aceleração do mouse?", "Abra Ponteiro e ative os ajustes personalizados. A aplicação depende do driver do mouse."),
             ("Posso remapear as teclas especiais do Logitech Pebble K380s?", "Pressione a tecla com ícone no modo de ações para capturar o sinal recebido. Os botões 1, 2 e 3 do Easy-Switch trocam de dispositivo no teclado. Alguns sinais proprietários mantêm a ação original."),
         ],

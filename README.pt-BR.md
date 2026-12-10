@@ -2,11 +2,11 @@
 
 # Mac Input Mapper – Remapeador grátis de mouse e teclado para Mac
 
-Remapeie botões do mouse e teclas especiais no macOS. Crie atalhos globais, configure perfis por aplicativo e ajuste a rolagem e o ponteiro em um app nativo, grátis e de código aberto.
+Remapeie os botões laterais do mouse e as teclas especiais no macOS. Crie atalhos globais e perfis por aplicativo, dê zoom nas páginas com Control + rodinha e ajuste a rolagem suave e a sensibilidade em DPI, num app nativo, grátis e de código aberto para Macs Apple silicon e Intel.
 
 [![Compilação e testes no macOS](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml/badge.svg)](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml) [![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![macOS 13 ou posterior](https://img.shields.io/badge/macOS-13%2B-blue.svg)](#requisitos-do-sistema)
 
-**[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
+**[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/latest)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
 
 **Versão atual — 1.0.0 (compilação 15).** Esta versão usa assinatura ad hoc e ainda não foi notarizada. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
 
@@ -29,7 +29,8 @@ Use o app para criar atalhos do dia a dia, dar ações diferentes ao mesmo botã
 | Atalhos personalizados | Configure combinações de teclado para entradas compatíveis de mouse e teclado |
 | Gestos do mouse | Configure clique duplo, pressão longa e gestos de arrastar |
 | Rolagem suave | Ajuste a fluidez, a velocidade e a direção da rodinha |
-| Aceleração do mouse | Personalize a velocidade e use rastreamento linear em drivers compatíveis |
+| Zoom de página com a rodinha | Segure Control, Option ou Command e gire a rodinha para dar zoom no Safari, Chrome, Firefox, Edge, Arc e Brave |
+| Aceleração e DPI do mouse | Desligue a aceleração, defina a sensibilidade em DPI equivalente e reaplique sozinho quando o mouse reconecta |
 | Perfis por aplicativo | Aplique mapeamentos diferentes quando um app específico estiver ativo |
 | Ações do sistema e de janelas | Capturas de tela, mídia, volume, navegação entre mesas e organização de janelas |
 | Uso em segundo plano | Inicie o Helper no login e escolha se o ícone aparece na barra de menus |
@@ -74,21 +75,26 @@ A referência descreve o DPI já selecionado fisicamente no mouse. Editá-la atu
 
 ![Ajustes de ponteiro do Mac Input Mapper com predefinições de DPI por software, valor personalizado e confirmação do driver](docs/media/pointer.png)
 
-Em **Rolagem**, ajuste a velocidade, a direção e a suavização da rodinha. Em **Ponteiro**, configure a velocidade e a aceleração. O rastreamento linear depende de o driver aceitar os controles necessários.
+Em **Rolagem**, ajuste a velocidade, a direção e a suavização da rodinha.
+
+### Zoom nas páginas com Control + rodinha
+
+Ative **Rolagem › Zoom de página**, segure Control e gire a rodinha no navegador: para cima aumenta, para baixo diminui. Dá para escolher Control, Option ou Command, inverter a direção e fazer a página voltar ao tamanho normal ao recarregar, fechar ou trocar de aba. Funciona só com a rodinha do mouse; o trackpad continua com o gesto de pinça. Se o Zoom de Acessibilidade do macOS também usa Control com a rodinha, desligue-o ou escolha outra tecla. Em **Ponteiro**, configure a velocidade e a aceleração. O rastreamento linear depende de o driver aceitar os controles necessários.
 
 O Helper reaplica os ajustes salvos durante sua inicialização, ao retomar a sessão e ao reconectar o mouse. Ative **Geral › Abrir ao ligar o Mac** para iniciar sem abrir os ajustes. A velocidade após sair e entrar na sessão continua sendo um item de validação física desta candidata.
 
 ## Download e instalação
 
-1. Baixe **[MacInputMapper-1.0.0.zip](https://github.com/Anglersondev/mac-input-mapper/releases/download/v1.0.0/MacInputMapper-1.0.0.zip)** pela [página da versão](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0).
-2. Extraia o arquivo, mova **Mac Input Mapper.app** para **Aplicativos** e abra-o.
+1. Baixe **MacInputMapper-1.0.0.dmg** (ou o ZIP) na [versão mais recente](https://github.com/Anglersondev/mac-input-mapper/releases/latest).
+2. Abra o DMG e arraste o **Mac Input Mapper** para **Aplicativos**, depois abra o app. Com o ZIP, extraia e mova o app para Aplicativos.
 3. Em **Permissões**, use **Autorizar Helper** ao lado do acesso necessário e autorize o **Mac Input Mapper Helper** nos Ajustes do Sistema.
 4. Crie um mapeamento em **Mouse** ou **Teclado**. Uma configuração nova começa pausada. Use o botão de reprodução da barra lateral para ativar.
 5. Ative **Geral › Abrir ao ligar o Mac** para iniciar o Helper automaticamente. Autorize em Itens de Início do macOS se o sistema solicitar.
 
-A versão usa assinatura ad hoc e ainda não passou por notarização. Confira as notas da versão e os avisos de segurança do macOS antes de instalar. Um arquivo SHA-256 acompanha o download. Coloque os dois arquivos na mesma pasta e execute nela o comando abaixo para verificar o ZIP.
+A versão usa assinatura ad hoc e ainda não passou por notarização. Confira as notas da versão e os avisos de segurança do macOS antes de instalar. Cada download tem um arquivo SHA-256. Coloque o download e o `.sha256` na mesma pasta e execute nela o comando correspondente.
 
 ```sh
+shasum -a 256 -c MacInputMapper-1.0.0.dmg.sha256
 shasum -a 256 -c MacInputMapper-1.0.0.zip.sha256
 ```
 
@@ -162,6 +168,18 @@ Sim. Selecione uma entrada compatível em **Mouse**, abra a ação e configure u
 ### Como desligar a aceleração do mouse no macOS?
 
 Abra **Ponteiro** e ative os controles personalizados. O rastreamento linear depende do driver. Teste o resultado com seu dispositivo e versão do macOS.
+
+### Como usar os botões laterais do mouse no Mac?
+
+Abra **Mouse**, use **Detectar botão**, aperte o botão lateral e escolha **Voltar**, **Avançar** ou qualquer atalho. O app também lê botões laterais que chegam como tecla de mídia ou atalho de teclado, comum em mouses Bluetooth mais simples.
+
+### Como dar zoom nas páginas com Control + rodinha no Mac?
+
+Ative **Rolagem › Zoom de página**. Segure Control e gire a rodinha para cima para aumentar e para baixo para diminuir, no Safari e em outros navegadores.
+
+### Como mudar o DPI ou a sensibilidade do mouse no Mac?
+
+O DPI é do hardware do mouse, mas dá para mudar a sensibilidade efetiva. Em **Ponteiro**, informe o DPI selecionado no mouse e escolha um DPI equivalente, como 800, 1600 ou 3200. O app desliga a aceleração e reaplica a velocidade depois do repouso ou quando o mouse reconecta.
 
 ### Funciona com qualquer mouse e teclado?
 

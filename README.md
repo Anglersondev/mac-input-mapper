@@ -1,12 +1,12 @@
 <img src="Resources/AppIcon.png" alt="Mac Input Mapper app icon with keyboard and mouse symbols" width="88" height="88">
 
-# Mac Input Mapper – Free Mouse & Keyboard Remapper for Mac
+# Mac Input Mapper – Free Mouse Button & Keyboard Remapper for Mac
 
-Remap mouse buttons and special keyboard keys across macOS. Create global shortcuts, set per-app profiles and tune scrolling and pointer movement with a free, open-source native app.
+Remap mouse side buttons and special keyboard keys on macOS. Create global shortcuts and per-app profiles, zoom web pages with Control + scroll wheel, set smooth scrolling and mouse DPI sensitivity, all in one free, open-source native app for Apple silicon and Intel Macs.
 
 [![macOS build and tests](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml/badge.svg)](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml) [![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![macOS 13 or later](https://img.shields.io/badge/macOS-13%2B-blue.svg)](#system-requirements)
 
-**[Download for macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Support development](https://pixgg.com/Anglerson)
+**[Download for macOS](https://github.com/Anglersondev/mac-input-mapper/releases/latest)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Support development](https://pixgg.com/Anglerson)
 
 **Current version — 1.0.0 (build 15).** This release uses ad-hoc signing and has not been notarized. Hardware validation, Developer ID signing and notarization are tracked in the [release checklist](docs/RELEASE.md).
 
@@ -29,7 +29,8 @@ Use it to create shortcuts for everyday work, give the same button different act
 | Custom shortcuts | Configure keyboard combinations for supported mouse and keyboard inputs |
 | Mouse gestures | Configure double-click, hold and drag actions for supported buttons |
 | Smooth scrolling | Adjust wheel glide, scroll speed and scrolling direction |
-| Mouse acceleration | Customize pointer speed and use linear tracking on supported drivers |
+| Scroll wheel page zoom | Hold Control, Option or Command and turn the wheel to zoom web pages in Safari, Chrome, Firefox, Edge, Arc and Brave |
+| Mouse acceleration and DPI | Turn off mouse acceleration, set equivalent-DPI sensitivity and reapply it automatically when the mouse reconnects |
 | Application profiles | Apply different mappings when a particular app is active |
 | System and window actions | Screenshots, media, volume, desktop navigation and window layouts |
 | Background operation | Start the Helper at login and choose whether to show its menu bar icon |
@@ -64,7 +65,7 @@ Rules created in Keyboard are global, keep working with settings closed and supp
 
 On the [Pebble Keys 2 K380s](https://support.logi.com/hc/en-us/articles/16170851777047-Getting-Started-Pebble-Keys-2-K380s), **Fn + Esc** switches between icons and F1–F12. **1/2/3 (Easy-Switch)** change the Bluetooth connection; they are outside the ten customizable action keys. The app does not change this firmware behavior.
 
-Screenshot actions send native macOS shortcuts and use the system's capture destination. Proprietary signals without a known Quartz equivalent can be detected without suppressing their original function. Use Diagnostics and test physical keys, repeats, reconnection and profiles before relying on a mapping. Build 12 adds the updated macOS permissions flow.
+Screenshot actions send native macOS shortcuts and use the system's capture destination. Proprietary signals without a known Quartz equivalent can be detected without suppressing their original function. Use Diagnostics and test physical keys, repeats, reconnection and profiles before relying on a mapping.
 
 ## Smooth scrolling and mouse acceleration
 
@@ -74,21 +75,26 @@ The hardware reference describes the DPI already selected on your mouse. Editing
 
 ![Mac Input Mapper pointer settings with software DPI presets, custom sensitivity and verified driver feedback](docs/media/pointer.png)
 
-In **Scrolling**, adjust the wheel's speed, direction and smooth-scrolling behavior. In **Pointer**, configure pointer speed and acceleration. Linear tracking is available when the mouse driver supports the required controls.
+In **Scrolling**, adjust the wheel's speed, direction and smooth-scrolling behavior.
+
+### Zoom web pages with Control + scroll wheel
+
+Turn on **Scrolling › Page zoom**, then hold Control and turn the mouse wheel in a web browser: up zooms in, down zooms out. You can choose Control, Option or Command, reverse the direction, and let the page return to its normal size when you reload, close or switch tabs. It works with the mouse wheel only; the trackpad keeps its pinch gesture. If macOS Accessibility Zoom also uses Control with the scroll wheel, turn that off or choose another key. In **Pointer**, configure pointer speed and acceleration. Linear tracking is available when the mouse driver supports the required controls.
 
 The Helper reapplies saved pointer settings during startup, when the session resumes and when a mouse reconnects. In **General**, enable **Open at login** so this happens without opening settings. Pointer speed after logout and login remains a hardware validation item for this candidate.
 
 ## Download and install
 
-1. Download **[MacInputMapper-1.0.0.zip](https://github.com/Anglersondev/mac-input-mapper/releases/download/v1.0.0/MacInputMapper-1.0.0.zip)** from the [release page](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0).
-2. Extract the archive, move **Mac Input Mapper.app** into **Applications**, and open it.
+1. Download **MacInputMapper-1.0.0.dmg** (or the ZIP) from the [latest release](https://github.com/Anglersondev/mac-input-mapper/releases/latest).
+2. Open the DMG and drag **Mac Input Mapper** to **Applications**, then open it. With the ZIP, extract it and move the app to Applications.
 3. In **Permissions**, use **Allow helper** next to the required access and authorize **Mac Input Mapper Helper** in System Settings.
 4. Create a mapping in **Mouse** or **Keyboard**. A new configuration starts paused. Use the sidebar's play button to enable it.
 5. Enable **General › Open at login** to start the Helper automatically. Approve it in macOS Login Items if prompted.
 
-The release uses ad-hoc signing and has not been notarized. Review its release notes and the macOS security prompts before installation. A SHA-256 file is attached to the release. Put both downloaded files in the same directory and run the following command there to check the archive.
+The release uses ad-hoc signing and has not been notarized. Review its release notes and the macOS security prompts before installation. A SHA-256 file is attached for each download. Put the download and its `.sha256` file in the same directory and run the matching command there.
 
 ```sh
+shasum -a 256 -c MacInputMapper-1.0.0.dmg.sha256
 shasum -a 256 -c MacInputMapper-1.0.0.zip.sha256
 ```
 
@@ -162,6 +168,22 @@ Yes. Select a supported input in **Mouse**, open its action and configure a shor
 ### Can I disable mouse acceleration on macOS?
 
 Open **Pointer** and enable custom pointer controls. Linear tracking depends on the driver. Test the result with your device and macOS version.
+
+### How do I use the side buttons of my mouse on a Mac?
+
+Many mice have Back and Forward side buttons that macOS ignores or sends as a different key. Open **Mouse**, use **Detect button**, press the side button and choose **Back**, **Forward** or any shortcut. Mac Input Mapper also reads side buttons that arrive as media keys or keyboard shortcuts, which is common on budget Bluetooth mice.
+
+### How do I zoom web pages with Control + scroll wheel on a Mac?
+
+Turn on **Scrolling › Page zoom**. Hold Control and turn the wheel up to zoom in and down to zoom out in Safari and other browsers. The page can return to normal size on reload, so the zoom is only for reading.
+
+### How do I change mouse DPI or sensitivity on a Mac?
+
+DPI is set in the mouse hardware, but you can change the effective sensitivity. In **Pointer**, enter the DPI selected on your mouse, then choose an equivalent DPI such as 800, 1600 or 3200. Mac Input Mapper turns acceleration off for consistent movement and reapplies the speed after sleep or when the mouse reconnects.
+
+### Does it run on Apple silicon (M1, M2, M3, M4) and Intel Macs?
+
+Yes. The download is a Universal app for Apple silicon and Intel Macs running macOS 13 Ventura or later.
 
 ### Does it work with every keyboard and mouse?
 
