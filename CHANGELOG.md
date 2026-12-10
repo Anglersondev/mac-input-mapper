@@ -1,12 +1,12 @@
 # Changelog
 
-## Unreleased — Wheel zoom
+## 1.0.0 — Wheel zoom (build 14)
 
 - Hold Control (or Option) and scroll the mouse wheel in Safari to zoom the page: up zooms in, down zooms out. Configurable on the Scrolling page: on/off, key, reverse direction and reset on reload.
 - Reloading the page (⌘R) undoes the wheel zoom. The keyboard tap is on only while there is zoom to undo.
 - Chrome and Firefox already zoom with Control and the wheel, so they are left alone.
 
-## Não lançado — Zoom com a rodinha
+## 1.0.0 — Zoom com a rodinha (compilação 14)
 
 Segure Control (ou Option) e role a rodinha no Safari para dar zoom: para cima aumenta, para baixo diminui. Ajustes na página Rolagem: ligar, tecla, inverter e voltar ao padrão ao recarregar (⌘R).
 
