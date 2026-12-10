@@ -63,13 +63,32 @@ final class PageZoom {
         env = environment
     }
 
+    /// Linhas de diagnóstico (só montadas e mostradas com o Diagnóstico aberto).
+    var diagnose: ((() -> String) -> Void)?
+
     /// true engole a rolagem (virou zoom).
     func handleScroll(_ event: CGEvent) -> Bool {
-        guard enabled,
-              event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0,
-              event.flags.intersection(Self.modifierMask) == modifier,
-              let app = env.frontApp(), Self.browsers.contains(app)
-        else {
+        let held = event.flags.intersection(Self.modifierMask)
+        guard held.contains(modifier) else {
+            pendingLines = 0
+            return false
+        }
+        // Daqui em diante a tecla do zoom está apertada: cada motivo de não agir fica no Diagnóstico.
+        guard enabled else {
+            diagnose?({ "zoom: tecla apertada, mas o Zoom de página está desligado (ou o app está desativado)" })
+            return false
+        }
+        guard held == modifier else {
+            diagnose?({ "zoom: ignorado, há outra tecla apertada junto" })
+            return false
+        }
+        guard event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0 else {
+            diagnose?({ "zoom: ignorado, a rolagem é contínua (trackpad, Magic Mouse ou mouse com rolagem suave)" })
+            return false
+        }
+        guard let app = env.frontApp(), Self.browsers.contains(app) else {
+            let name = env.frontApp() ?? "?"
+            diagnose?({ "zoom: ignorado, \(name) não está na lista de navegadores" })
             pendingLines = 0
             return false
         }
@@ -91,6 +110,7 @@ final class PageZoom {
             let zoomIn = pendingLines > 0
             env.press(env.keyCode(zoomIn ? .zoomIn : .zoomOut), .maskCommand)
             pendingLines -= zoomIn ? 1 : -1
+            diagnose?({ zoomIn ? "zoom: aumentou (⌘+)" : "zoom: diminuiu (⌘−)" })
             if autoReset { setSteps(steps + (zoomIn ? 1 : -1)) }
         }
         return true

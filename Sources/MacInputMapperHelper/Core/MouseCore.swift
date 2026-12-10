@@ -100,6 +100,10 @@ final class MouseCore {
         keyTap.onDisabled = { [weak self] in self?.clearKeyboardState() }
         buttonTap.onDisabled = { [weak self] in self?.buttons.forgetAll() }
         scrollTap.onDisabled = { [weak self] in self?.scroll.reset() }
+        pageZoom.diagnose = { [weak self] text in
+            guard let self, self.diagnosticsOn else { return }
+            self.log(text())
+        }
         pageZoom.onZoomedChange = { [weak self] in
             DispatchQueue.main.async { self?.updateKeyTap() }
         }

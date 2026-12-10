@@ -143,4 +143,26 @@ final class PageZoomTests: XCTestCase {
         let bad = try JSONDecoder().decode(ScrollSettings.self, from: Data(#"{"pageZoomModifier":"hyper"}"#.utf8))
         XCTAssertEqual(bad.pageZoomModifier, .control, "valor desconhecido volta ao padrão")
     }
+
+    func testDiagnosticsExplainWhyTheWheelWasLeftAlone() throws {
+        var lines: [String] = []
+        let zoom = makeZoom()
+        zoom.diagnose = { lines.append($0()) }
+
+        front = "com.example.Editor"
+        XCTAssertFalse(zoom.handleScroll(try wheel(1)))
+        XCTAssertTrue(lines.last?.contains("com.example.Editor") == true)
+
+        front = "com.apple.Safari"
+        XCTAssertFalse(zoom.handleScroll(try wheel(1, [.maskControl, .maskShift])))
+        XCTAssertTrue(lines.last?.contains("outra tecla") == true)
+
+        zoom.enabled = false
+        XCTAssertFalse(zoom.handleScroll(try wheel(1)))
+        XCTAssertTrue(lines.last?.contains("desligado") == true)
+
+        let before = lines.count
+        XCTAssertFalse(zoom.handleScroll(try wheel(1, [])))
+        XCTAssertEqual(lines.count, before, "sem a tecla do zoom nada é registrado")
+    }
 }
