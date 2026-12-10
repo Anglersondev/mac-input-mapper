@@ -1,0 +1,27 @@
+name: Release
+# Manual: rebuilds an existing release tag on macOS and replaces its ZIP and checksum.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag
+        required: true
+        default: v1.0.0
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.tag }}
+      - run: swift test
+      - run: UNIVERSAL=1 ./scripts/build-app.sh
+      - run: ./scripts/package.sh
+        env:
+          ALLOW_UNNOTARIZED_PACKAGE: '1'
+      - run: gh release upload "$TAG" build/dist/*.zip build/dist/*.sha256 --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
