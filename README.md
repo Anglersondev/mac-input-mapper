@@ -8,7 +8,7 @@ Remap mouse buttons and special keyboard keys across macOS. Create global shortc
 
 **[Download for macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Support development](https://pixgg.com/Anglerson)
 
-**Current version — 1.0.0 (build 12).** This release uses ad-hoc signing and has not been notarized. Hardware validation, Developer ID signing and notarization are tracked in the [release checklist](docs/RELEASE.md).
+**Current version — 1.0.0 (build 13).** This release uses ad-hoc signing and has not been notarized. Hardware validation, Developer ID signing and notarization are tracked in the [release checklist](docs/RELEASE.md).
 
 ![Native Mac Input Mapper mouse settings with button mappings and a connected Bluetooth mouse](docs/media/mouse.png)
 

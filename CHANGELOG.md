@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0 — Pointer reconnect fix (build 13)
+
+- Reapply the saved pointer speed when a mouse reconnects. The Helper kept one unscheduled HID event system client between applications, so its service list stayed on the old mouse and missed the reconnected one until settings changed. Each application now uses a fresh client.
+- Keep retrying for 15 seconds after a mouse arrives, so a late macOS default on Bluetooth does not win. Each retry writes only when the driver reads back a different value.
+- Add Reapply pointer speed to the menu bar menu while custom pointer speed is on.
+
+## 1.0.0 — Correção do ponteiro ao reconectar (compilação 13)
+
+A velocidade salva volta sozinha quando o mouse reconecta. O Helper guardava um cliente HID que não recebia avisos de serviço novo e continuava vendo o mouse antigo. Agora cada aplicação usa um cliente novo, as tentativas seguem por 15 segundos e o menu da barra ganhou Reaplicar velocidade do ponteiro.
+
 ## 1.0.0 — Helper permissions (build 12)
 
 - Check PostEvent for remapping on macOS 27.3 and open the matching privacy pane from the settings app.

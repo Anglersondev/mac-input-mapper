@@ -8,7 +8,7 @@ Remapeie botões do mouse e teclas especiais no macOS. Crie atalhos globais, con
 
 **[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
 
-**Versão atual — 1.0.0 (compilação 12).** Esta versão usa assinatura ad hoc e ainda não foi notarizada. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
+**Versão atual — 1.0.0 (compilação 13).** Esta versão usa assinatura ad hoc e ainda não foi notarizada. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
 
 ![Ajustes nativos do Mac Input Mapper com mapeamento de botões e um mouse Bluetooth conectado](docs/media/mouse.png)
 
@@ -64,7 +64,7 @@ As regras criadas na aba Teclado são globais, funcionam com os ajustes fechados
 
 No [Pebble Keys 2 K380s](https://support.logi.com/hc/en-us/articles/16170851777047-Getting-Started-Pebble-Keys-2-K380s), **Fn + Esc** alterna entre os ícones e F1–F12. **1/2/3 (Easy-Switch)** trocam o dispositivo Bluetooth; não fazem parte das dez teclas de ação personalizáveis. O app não altera esse comportamento do firmware.
 
-As ações de captura enviam o atalho nativo do macOS e respeitam o destino configurado no sistema. Os sinais proprietários sem equivalente Quartz conhecido podem ser detectados sem que seja possível bloquear a função original. Confira o Diagnóstico e teste a tecla física, repetição, reconexão e perfis antes de depender do mapeamento. A compilação 12 inclui o fluxo atualizado de permissões do macOS.
+As ações de captura enviam o atalho nativo do macOS e respeitam o destino configurado no sistema. Os sinais proprietários sem equivalente Quartz conhecido podem ser detectados sem que seja possível bloquear a função original. Confira o Diagnóstico e teste a tecla física, repetição, reconexão e perfis antes de depender do mapeamento. A compilação 13 reaplica a velocidade do ponteiro quando o mouse reconecta e mantém o fluxo atualizado de permissões do macOS.
 
 ## Rolagem suave e aceleração do mouse
 

@@ -19,3 +19,9 @@ jobs:
       - run: ./scripts/package.sh
         env:
           ALLOW_UNNOTARIZED_PACKAGE: '1'
+      - uses: actions/upload-artifact@v4
+        if: matrix.runner == 'macos-15'
+        with:
+          name: MacInputMapper-universal
+          path: build/dist/
+          if-no-files-found: error
