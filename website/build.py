@@ -19,7 +19,7 @@ SITE = "https://anglerson.com.br/"
 COPY = {
     "en": {
         "skip": "Skip to content", "other": "Português (Brasil)", "title": TITLE, "description": DESCRIPTION,
-        "headline": "Free mouse & keyboard remapper for Mac", "slogan": "Global shortcuts, special keys and profiles by app",
+        "headline": "Make any mouse and keyboard feel made for your Mac", "slogan": "Free mouse button & keyboard remapper for macOS — side buttons, special keys, smooth scrolling, page zoom and per-app shortcuts",
         "download": "Download for macOS", "github": "View on GitHub", "features": "Features",
         "pending": "The stable download will appear here after device and signing verification.",
         "mouseAlt": "Mac Input Mapper mouse settings showing a middle-button mapping and extra mouse buttons",
@@ -59,7 +59,7 @@ COPY = {
     "pt-BR": {
         "skip": "Ir para o conteúdo", "other": "English", "title": "Mac Input Mapper – Remapeador grátis de mouse e teclado para Mac",
         "description": "Remapeie botões do mouse e teclas especiais no Mac. Crie atalhos globais, perfis por app e ajuste a rolagem suave. Grátis e de código aberto para macOS.",
-        "headline": "Remapeie mouse e teclado no Mac", "slogan": "Atalhos globais, teclas especiais e perfis por app",
+        "headline": "Faça qualquer mouse e teclado parecerem feitos para o seu Mac", "slogan": "Remapeador grátis de mouse e teclado para macOS — botões laterais, teclas especiais, rolagem suave, zoom de página e atalhos por app",
         "download": "Baixar para macOS", "github": "Ver no GitHub", "features": "Recursos",
         "pending": "O download estável ficará disponível após a validação de hardware e assinatura.",
         "mouseAlt": "Ajustes de mouse do Mac Input Mapper com uma ação no botão do meio e botões extras",

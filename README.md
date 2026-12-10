@@ -14,6 +14,15 @@ Remap mouse side buttons and special keyboard keys across macOS. Create global s
 
 ## What is Mac Input Mapper?
 
+Mac Input Mapper makes any mouse and keyboard feel made for your Mac. It is a free, open-source, native app that puts every mouse button, special key, scroll wheel and pointer setting in one settings window — no vendor software, no account, no telemetry.
+
+- **Every button does something useful.** Side buttons go Back and Forward, the wheel click opens Mission Control, and a hold or drag can snap windows, take screenshots or run any shortcut.
+- **Shortcuts that follow the app.** The same button can copy in your editor, close a tab in Safari and play/pause in Music.
+- **Special keys, really remapped.** Camera, emoji, dictation and media keys on keyboards like the Logitech Pebble K380s are captured by their real signal and mapped globally.
+- **Scrolling and zoom the way you want.** Smooth, reversible scrolling with adjustable speed, and Ctrl + scroll to zoom web pages that snap back to normal when you reload.
+- **Precise pointer speed.** Set speed by equivalent DPI and turn mouse acceleration off for consistent aim.
+- **Light and private.** A tiny native Helper runs in the background; everything stays on your Mac.
+
 Mac Input Mapper brings mouse and keyboard customization into one native macOS application. Turn an extra mouse button into a shortcut, assign a physical key to a system action, adjust scrolling and tune pointer movement from the same settings window.
 
 The app is written in Swift with a SwiftUI interface. A separate native Helper handles input in the background. Closing the settings window quits the interface while the Helper continues applying your rules. English is the default language, with Brazilian Portuguese available in settings.
