@@ -1,12 +1,12 @@
 <img src="Resources/AppIcon.png" alt="Mac Input Mapper app icon with keyboard and mouse symbols" width="88" height="88">
 
-# Mac Input Mapper – Free Mouse & Keyboard Remapper for Mac
+# Mac Input Mapper – Free Mouse Button & Keyboard Remapper for Mac
 
-Remap mouse buttons and special keyboard keys across macOS. Create global shortcuts, set per-app profiles and tune scrolling and pointer movement with a free, open-source native app.
+Remap mouse side buttons and special keyboard keys across macOS. Create global shortcuts, set per-app profiles, zoom web pages with Ctrl + scroll and tune smooth scrolling and pointer speed with a free, open-source native app for Apple silicon and Intel Macs.
 
 [![macOS build and tests](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml/badge.svg)](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml) [![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![macOS 13 or later](https://img.shields.io/badge/macOS-13%2B-blue.svg)](#system-requirements)
 
-**[Download for macOS](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0)** · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Support development](https://pixgg.com/Anglerson)
+**[Download for macOS](https://github.com/Anglersondev/mac-input-mapper/releases/latest)** · [Website](https://anglersondev.github.io/mac-input-mapper/) · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Support development](https://pixgg.com/Anglerson)
 
 **Current version — 1.0.0 (build 15).** This release uses ad-hoc signing and has not been notarized. Hardware validation, Developer ID signing and notarization are tracked in the [release checklist](docs/RELEASE.md).
 
@@ -29,6 +29,7 @@ Use it to create shortcuts for everyday work, give the same button different act
 | Custom shortcuts | Configure keyboard combinations for supported mouse and keyboard inputs |
 | Mouse gestures | Configure double-click, hold and drag actions for supported buttons |
 | Smooth scrolling | Adjust wheel glide, scroll speed and scrolling direction |
+| Page zoom with Ctrl + scroll | Hold Control, Option or Command and turn the wheel to zoom web pages in Safari, Chrome, Edge, Firefox, Arc and Brave |
 | Mouse acceleration | Customize pointer speed and use linear tracking on supported drivers |
 | Application profiles | Apply different mappings when a particular app is active |
 | System and window actions | Screenshots, media, volume, desktop navigation and window layouts |
@@ -74,14 +75,14 @@ The hardware reference describes the DPI already selected on your mouse. Editing
 
 ![Mac Input Mapper pointer settings with software DPI presets, custom sensitivity and verified driver feedback](docs/media/pointer.png)
 
-In **Scrolling**, adjust the wheel's speed, direction and smooth-scrolling behavior. In **Pointer**, configure pointer speed and acceleration. Linear tracking is available when the mouse driver supports the required controls.
+In **Scrolling**, adjust the wheel's speed, direction and smooth-scrolling behavior. Turn on **Page zoom** to zoom web pages with Control + scroll wheel: wheel up zooms in, wheel down zooms out. The page returns to normal size when you reload (⌘R), close or switch tabs, so the browser does not remember the zoom. Choose the key (Control, Option or Command), reverse the direction or keep the zoom. In **Pointer**, configure pointer speed and acceleration. Linear tracking is available when the mouse driver supports the required controls.
 
 The Helper reapplies saved pointer settings during startup, when the session resumes and when a mouse reconnects. In **General**, enable **Open at login** so this happens without opening settings. Pointer speed after logout and login remains a hardware validation item for this candidate.
 
 ## Download and install
 
-1. Download **[MacInputMapper-1.0.0.zip](https://github.com/Anglersondev/mac-input-mapper/releases/download/v1.0.0/MacInputMapper-1.0.0.zip)** from the [release page](https://github.com/Anglersondev/mac-input-mapper/releases/tag/v1.0.0).
-2. Extract the archive, move **Mac Input Mapper.app** into **Applications**, and open it.
+1. Download **[MacInputMapper-1.0.0.dmg](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.0.0.dmg)** (or the [ZIP](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.0.0.zip)) from the [latest release](https://github.com/Anglersondev/mac-input-mapper/releases/latest).
+2. Open the DMG, drag **Mac Input Mapper.app** into **Applications**, and open it.
 3. In **Permissions**, use **Allow helper** next to the required access and authorize **Mac Input Mapper Helper** in System Settings.
 4. Create a mapping in **Mouse** or **Keyboard**. A new configuration starts paused. Use the sidebar's play button to enable it.
 5. Enable **General › Open at login** to start the Helper automatically. Approve it in macOS Login Items if prompted.
@@ -154,6 +155,18 @@ For Mac Input Mapper, the feature table describes implemented controls. The comp
 ### Is Mac Input Mapper free and open source?
 
 Yes. The code is available under the [MIT license](LICENSE). Donations are optional.
+
+### How do I remap mouse side buttons on a Mac?
+
+Open **Mouse**, click **Detect button** and press the side button. Choose Back, Forward, Mission Control, a keyboard shortcut or another action. Per-app profiles give the same button a different action in each app. No vendor software such as Logi Options+ is required.
+
+### How do I zoom web pages with Ctrl + scroll on a Mac?
+
+Turn on **Scrolling › Page zoom**. Hold Control and turn the mouse wheel up to zoom in or down to zoom out in Safari, Chrome, Edge, Firefox, Arc or Brave. Reloading or switching tabs returns the page to its normal size.
+
+### Is there a free alternative to SteerMouse, Logi Options+ or BetterTouchTool for mouse buttons?
+
+Mac Input Mapper is free and MIT-licensed. It covers mouse buttons, keyboard keys, smooth scrolling, page zoom and pointer speed in one native app, with no account and no telemetry.
 
 ### Can I map a mouse button to a keyboard shortcut?
 
