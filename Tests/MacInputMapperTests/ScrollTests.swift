@@ -198,3 +198,104 @@ final class ScrollEngineTests: XCTestCase {
         XCTAssertEqual(out?.getIntegerValueField(.scrollWheelEventPointDeltaAxis1), e.getIntegerValueField(.scrollWheelEventPointDeltaAxis1))
     }
 }
+
+final class ScrollZoomTests: XCTestCase {
+    private func wheel(_ lines: Int32, flags: CGEventFlags) -> CGEvent {
+        let e = CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: lines, wheel2: 0, wheel3: 0)!
+        e.flags = flags
+        return e
+    }
+
+    private func make(app: String? = "com.apple.Safari", settings: ScrollSettings? = nil)
+        -> (engine: ScrollEngine, scheduler: FakeScheduler, sent: () -> [ActionRunner.ZoomCommand]) {
+        var sent: [ActionRunner.ZoomCommand] = []
+        let scheduler = FakeScheduler()
+        let engine = ScrollEngine(scheduler: scheduler, frontApp: { app }, sendZoom: { sent.append($0) },
+                                  keyCode: { chars, _ in chars == ["0"] ? 29 : 15 })
+        var s = settings ?? ScrollSettings()
+        if settings == nil { s.zoom = true }
+        engine.update(s)
+        return (engine, scheduler, { sent })
+    }
+
+    func testWheelUpZoomsInAndDownZoomsOut() {
+        let (engine, _, sent) = make()
+        XCTAssertNil(engine.handle(wheel(1, flags: .maskControl)))
+        XCTAssertNil(engine.handle(wheel(-2, flags: .maskControl)))
+        XCTAssertEqual(sent(), [.zoomIn, .zoomOut, .zoomOut])
+    }
+
+    func testInvertedSettingFlipsDirection() {
+        var s = ScrollSettings(); s.zoom = true; s.zoomInverted = true
+        let (engine, _, sent) = make(settings: s)
+        _ = engine.handle(wheel(1, flags: .maskControl))
+        XCTAssertEqual(sent(), [.zoomOut])
+    }
+
+    func testOptionModifierIsHonoredAndControlIsIgnoredThen() {
+        var s = ScrollSettings(); s.zoom = true; s.zoomModifier = .option; s.smooth = false
+        let (engine, _, sent) = make(settings: s)
+        XCTAssertNil(engine.handle(wheel(1, flags: .maskAlternate)))
+        XCTAssertNotNil(engine.handle(wheel(1, flags: .maskControl)))
+        XCTAssertEqual(sent(), [.zoomIn])
+    }
+
+    func testOtherAppsAndOtherModifiersPassThrough() {
+        var s = ScrollSettings(); s.zoom = true; s.smooth = false
+        let (chrome, _, chromeSent) = make(app: "com.google.Chrome", settings: s)
+        XCTAssertNotNil(chrome.handle(wheel(1, flags: .maskControl)))
+        let (safari, _, safariSent) = make(settings: s)
+        XCTAssertNotNil(safari.handle(wheel(1, flags: [.maskControl, .maskShift])))
+        XCTAssertNotNil(safari.handle(wheel(1, flags: [])))
+        XCTAssertTrue(chromeSent().isEmpty && safariSent().isEmpty)
+    }
+
+    func testReloadResetsZoomOnceAfterAShortDelay() {
+        let (engine, scheduler, sent) = make()
+        _ = engine.handle(wheel(1, flags: .maskControl))
+        XCTAssertTrue(engine.zoomActive)
+        engine.noteKey(code: 15, flags: .maskCommand)
+        XCTAssertFalse(engine.zoomActive)
+        XCTAssertEqual(sent(), [.zoomIn])
+        scheduler.advance(by: 0.3)
+        XCTAssertEqual(sent(), [.zoomIn, .reset])
+        engine.noteKey(code: 15, flags: .maskCommand)
+        scheduler.advance(by: 1)
+        XCTAssertEqual(sent(), [.zoomIn, .reset], "sem zoom ativo, recarregar não manda nada")
+    }
+
+    func testReloadDoesNothingWhenResetIsOffAndManualResetClearsState() {
+        var s = ScrollSettings(); s.zoom = true; s.zoomResetOnReload = false
+        let (off, offScheduler, offSent) = make(settings: s)
+        _ = off.handle(wheel(1, flags: .maskControl))
+        off.noteKey(code: 15, flags: .maskCommand)
+        offScheduler.advance(by: 1)
+        XCTAssertEqual(offSent(), [.zoomIn])
+
+        let (engine, scheduler, sent) = make()
+        _ = engine.handle(wheel(1, flags: .maskControl))
+        engine.noteKey(code: 29, flags: .maskCommand)
+        XCTAssertFalse(engine.zoomActive)
+        scheduler.advance(by: 1)
+        XCTAssertEqual(sent(), [.zoomIn])
+    }
+
+    func testFractionalWheelStepsAccumulateAndAreCapped() {
+        var z = ScrollZoom()
+        XCTAssertEqual(z.steps(forLines: 0.4, inverted: false), 0)
+        XCTAssertEqual(z.steps(forLines: 0.4, inverted: false), 0)
+        XCTAssertEqual(z.steps(forLines: 0.4, inverted: false), 1)
+        XCTAssertEqual(z.steps(forLines: 50, inverted: false), ScrollZoom.maxStepsPerEvent)
+        XCTAssertEqual(z.steps(forLines: -50, inverted: false), -ScrollZoom.maxStepsPerEvent)
+    }
+
+    func testOlderConfigWithoutZoomKeysKeepsDefaults() throws {
+        let s = try JSONDecoder().decode(ScrollSettings.self, from: Data(#"{"smooth":false,"speed":2}"#.utf8))
+        XCTAssertFalse(s.zoom)
+        XCTAssertEqual(s.zoomModifier, .control)
+        XCTAssertTrue(s.zoomResetOnReload)
+        var changed = s; changed.zoom = true; changed.zoomModifier = .option
+        let back = try JSONDecoder().decode(ScrollSettings.self, from: JSONEncoder().encode(changed))
+        XCTAssertEqual(back, changed)
+    }
+}

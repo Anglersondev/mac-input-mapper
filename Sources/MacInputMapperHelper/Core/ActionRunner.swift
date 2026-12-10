@@ -50,6 +50,17 @@ enum ActionRunner {
         }
     }
 
+    enum ZoomCommand { case zoomIn, zoomOut, reset }
+
+    /// Atalhos de zoom do navegador (⌘+, ⌘-, ⌘0), pelo caractere do layout atual.
+    static func zoom(_ command: ZoomCommand) {
+        switch command {
+        case .zoomIn: perform(.zoomIn)
+        case .zoomOut: perform(.zoomOut)
+        case .reset: key(KeyboardLayout.keyCode(typing: ["0"], fallback: 29), .maskCommand)
+        }
+    }
+
     /// Reproduz o comportamento original de um gatilho que foi interceptado mas não tem ação para esse uso.
     static func passthrough(_ trigger: Trigger, modifiers: CGEventFlags) {
         switch trigger {

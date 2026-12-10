@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Wheel zoom
+
+- Hold Control (or Option) and scroll the mouse wheel in Safari to zoom the page: up zooms in, down zooms out. Configurable on the Scrolling page: on/off, key, reverse direction and reset on reload.
+- Reloading the page (⌘R) undoes the wheel zoom. The keyboard tap is on only while there is zoom to undo.
+- Chrome and Firefox already zoom with Control and the wheel, so they are left alone.
+
+## Não lançado — Zoom com a rodinha
+
+Segure Control (ou Option) e role a rodinha no Safari para dar zoom: para cima aumenta, para baixo diminui. Ajustes na página Rolagem: ligar, tecla, inverter e voltar ao padrão ao recarregar (⌘R).
+
 ## 1.0.0 — Pointer reconnect fix (build 13)
 
 - Reapply the saved pointer speed when a mouse reconnects. The Helper kept one unscheduled HID event system client between applications, so its service list stayed on the old mouse and missed the reconnected one until settings changed. Each application now uses a fresh client.

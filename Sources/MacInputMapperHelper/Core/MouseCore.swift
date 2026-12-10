@@ -96,6 +96,8 @@ final class MouseCore {
             return event
         }
 
+        // O tap de teclado só liga enquanto há zoom a desfazer; mexer nele aqui dentro seria no meio do callback.
+        scroll.onZoomActiveChange = { [weak self] in DispatchQueue.main.async { self?.updateKeyTap() } }
         keyTap.onDisabled = { [weak self] in self?.clearKeyboardState() }
         buttonTap.onDisabled = { [weak self] in self?.buttons.forgetAll() }
         scrollTap.onDisabled = { [weak self] in self?.scroll.reset() }
@@ -370,7 +372,7 @@ final class MouseCore {
 
     private func updateScrollTap() {
         let settings = store.config.scroll
-        if accessibility && store.config.enabled && (settings.smooth || settings.reverse || settings.speed != 1) {
+        if accessibility && store.config.enabled && (settings.smooth || settings.reverse || settings.speed != 1 || settings.zoom) {
             scrollTap.start()
         } else {
             scrollTap.stop()
@@ -387,6 +389,7 @@ final class MouseCore {
         let fallbackEmergency = enabled && keyboard.handlesEmergencyShortcut
         let wantsKeyboard = keyboardRules || fallbackEmergency || (hidReady && !mapped.isEmpty)
             || keyboard.gestures.isLearning || keyboard.hasCapturedKeys
+            || (enabled && scroll.zoomActive)
         if accessibility && keyboardRules {
             keyboardDisconnect.start { [weak self] in self?.clearKeyboardState() }
         } else {
@@ -429,6 +432,9 @@ final class MouseCore {
     }
 
     private func handleKeyTap(_ type: CGEventType, _ event: CGEvent) -> CGEvent? {
+        if type == .keyDown {
+            scroll.noteKey(code: CGKeyCode(event.getIntegerValueField(.keyboardEventKeycode)), flags: event.flags)
+        }
         let suppress = (hidReady && hid.shouldSuppress(type, event))
             || (keyboardHIDReady && keyboardHID.shouldSuppress(type, event))
         if diagnosticsOn, let text = Self.describe(type, event) {

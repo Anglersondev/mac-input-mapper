@@ -31,6 +31,38 @@ struct ScrollPage: View {
                 }
             }
         }
+        Card {
+            SettingRow(title: L("Zoom com a rodinha", "Wheel zoom"),
+                       detail: L("Segure a tecla escolhida e role no Safari: para cima aumenta, para baixo diminui. Funciona só na rodinha do mouse.",
+                                 "Hold the chosen key and scroll in Safari: up zooms in, down zooms out. Works only with the mouse wheel."),
+                       symbol: "plus.magnifyingglass") {
+                Toggle(L("Zoom com a rodinha", "Wheel zoom"), isOn: $store.config.scroll.zoom).toggleStyle(.switch).labelsHidden()
+            }
+            if store.config.scroll.zoom {
+                Divider()
+                SettingRow(title: L("Tecla", "Key"),
+                           detail: L("Control também é o zoom de Acessibilidade do macOS; no Safari este app assume a rodinha.", "Control is also the macOS Accessibility zoom; in Safari this app takes over the wheel."),
+                           symbol: "control") {
+                    Picker(L("Tecla", "Key"), selection: $store.config.scroll.zoomModifier) {
+                        Text("⌃ Control").tag(ZoomModifier.control)
+                        Text("⌥ Option").tag(ZoomModifier.option)
+                    }
+                    .pickerStyle(.segmented).labelsHidden().frame(width: 200)
+                }
+                Divider()
+                SettingRow(title: L("Inverter o zoom", "Reverse zoom"),
+                           detail: L("Se o sentido ficou trocado no seu mouse, marque aqui.", "If the direction feels swapped on your mouse, turn this on."),
+                           symbol: "arrow.up.arrow.down") {
+                    Toggle(L("Inverter o zoom", "Reverse zoom"), isOn: $store.config.scroll.zoomInverted).toggleStyle(.switch).labelsHidden()
+                }
+                Divider()
+                SettingRow(title: L("Voltar ao padrão ao recarregar", "Reset on reload"),
+                           detail: L("Recarregar a página (⌘R) desfaz o zoom feito pela rodinha.", "Reloading the page (⌘R) undoes the wheel zoom."),
+                           symbol: "arrow.clockwise") {
+                    Toggle(L("Voltar ao padrão ao recarregar", "Reset on reload"), isOn: $store.config.scroll.zoomResetOnReload).toggleStyle(.switch).labelsHidden()
+                }
+            }
+        }
     }
 }
 

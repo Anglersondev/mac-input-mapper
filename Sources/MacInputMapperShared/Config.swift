@@ -39,12 +39,23 @@ public struct AppProfile: Codable, Hashable, Identifiable {
     }
 }
 
+/// Modificador segurado junto com a rodinha para dar zoom na página.
+public enum ZoomModifier: String, Codable, CaseIterable, Hashable {
+    case control, option
+}
+
 public struct ScrollSettings: Codable, Hashable {
     public static let speedRange: ClosedRange<Double> = 0.5 ... 3
 
     public var smooth = true
     public var reverse = false
     public var speed = 1.0
+    /// Modificador + rodinha dá zoom no navegador (hoje: Safari). Rodinha para cima aumenta.
+    public var zoom = false
+    public var zoomModifier = ZoomModifier.control
+    public var zoomInverted = false
+    /// Recarregar a página (⌘R) volta o zoom ao padrão.
+    public var zoomResetOnReload = true
 
     public init() {}
 
@@ -53,6 +64,10 @@ public struct ScrollSettings: Codable, Hashable {
         smooth = (try? c.decodeIfPresent(Bool.self, forKey: .smooth)) ?? smooth
         reverse = (try? c.decodeIfPresent(Bool.self, forKey: .reverse)) ?? reverse
         speed = clamp((try? c.decodeIfPresent(Double.self, forKey: .speed)) ?? speed, Self.speedRange, fallback: 1)
+        zoom = (try? c.decodeIfPresent(Bool.self, forKey: .zoom)) ?? zoom
+        zoomModifier = (try? c.decodeIfPresent(ZoomModifier.self, forKey: .zoomModifier)) ?? zoomModifier
+        zoomInverted = (try? c.decodeIfPresent(Bool.self, forKey: .zoomInverted)) ?? zoomInverted
+        zoomResetOnReload = (try? c.decodeIfPresent(Bool.self, forKey: .zoomResetOnReload)) ?? zoomResetOnReload
     }
 }
 

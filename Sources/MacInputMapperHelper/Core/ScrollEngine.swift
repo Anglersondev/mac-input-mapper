@@ -11,21 +11,80 @@ final class ScrollEngine {
     private var timer: DispatchSourceTimer?
     private static let modifierMask: CGEventFlags = [.maskShift, .maskControl, .maskAlternate, .maskCommand, .maskSecondaryFn]
 
+    // Zoom da página: modificador + rodinha manda ⌘+ / ⌘-; recarregar a página manda ⌘0.
+    private var zoom = ScrollZoom()
+    private let scheduler: Scheduler
+    private let frontApp: () -> String?
+    private let sendZoom: (ActionRunner.ZoomCommand) -> Void
+    private let keyCode: ([String], CGKeyCode) -> CGKeyCode
+    private var zoomReset: ScheduledWork?
+    /// Há zoom aplicado que o app ainda vai desfazer ao recarregar. Liga o tap de teclado só enquanto isso.
+    private(set) var zoomActive = false {
+        didSet { if zoomActive != oldValue { onZoomActiveChange?() } }
+    }
+    var onZoomActiveChange: (() -> Void)?
+
+    init(scheduler: Scheduler = MainQueueScheduler(),
+         frontApp: @escaping () -> String? = { FrontApp.bundleID },
+         sendZoom: @escaping (ActionRunner.ZoomCommand) -> Void = ActionRunner.zoom,
+         keyCode: @escaping ([String], CGKeyCode) -> CGKeyCode = { KeyboardLayout.keyCode(typing: $0, fallback: $1) }) {
+        self.scheduler = scheduler
+        self.frontApp = frontApp
+        self.sendZoom = sendZoom
+        self.keyCode = keyCode
+    }
+
     func update(_ newSettings: ScrollSettings) {
         guard settings != newSettings else { return }
         reset()
         settings = newSettings
+        if !newSettings.zoom || !newSettings.zoomResetOnReload { zoomReset?.cancel(); zoomActive = false }
     }
 
     func reset() {
         timer?.cancel()
         timer = nil
         physics.reset()
+        zoom.reset()
+    }
+
+    // MARK: Zoom
+
+    private var inZoomBrowser: Bool { frontApp().map(ScrollZoom.browsers.contains) ?? false }
+
+    private func zoomApplies(_ event: CGEvent) -> Bool {
+        settings.zoom
+            && event.flags.intersection(Self.modifierMask) == ScrollZoom.flag(for: settings.zoomModifier)
+            && inZoomBrowser
+    }
+
+    /// Soma os passos do giro e manda os atalhos. Rolagem horizontal não é zoom e passa intacta.
+    private func handleZoom(_ event: CGEvent) -> CGEvent? {
+        let lines = Self.lines(event, .scrollWheelEventDeltaAxis1, .scrollWheelEventFixedPtDeltaAxis1)
+        if lines == 0 { return event }
+        let steps = zoom.steps(forLines: lines, inverted: settings.zoomInverted)
+        for _ in 0 ..< abs(steps) { sendZoom(steps > 0 ? .zoomIn : .zoomOut) }
+        if steps != 0 { zoomReset?.cancel(); zoomActive = true }
+        return nil
+    }
+
+    /// Tecla apertada no navegador: ⌘R (recarregar) desfaz o zoom depois que a página recarrega;
+    /// ⌘0 feito à mão só zera o estado, sem mandar de novo.
+    func noteKey(code: CGKeyCode, flags: CGEventFlags) {
+        guard zoomActive, inZoomBrowser, flags.contains(.maskCommand) else { return }
+        if code == keyCode(["0"], 29) {
+            zoomActive = false
+        } else if settings.zoomResetOnReload, code == keyCode(["r"], 15) {
+            zoomActive = false
+            zoomReset?.cancel()
+            zoomReset = scheduler.schedule(after: 0.25) { [weak self] in self?.sendZoom(.reset) }
+        }
     }
 
     func handle(_ event: CGEvent) -> CGEvent? {
         // Trackpad e Magic Mouse já mandam rolagem contínua e suave.
         if event.getIntegerValueField(.scrollWheelEventIsContinuous) != 0 { return event }
+        if zoomApplies(event) { return handleZoom(event) }
 
         guard settings.smooth else {
             let sign = settings.reverse ? -1.0 : 1.0
