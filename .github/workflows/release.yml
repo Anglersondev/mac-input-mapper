@@ -1,28 +1,43 @@
 name: Release
-# Manual: rebuilds an existing release tag on macOS and replaces its ZIP, DMG and checksums.
+# Pushing a tag like v1.0.0-build.13 (or running this manually for an existing tag) builds the
+# Universal ZIP and DMG on macOS and attaches them, with checksums, to that tag's release.
+# The release is created from docs/release-notes/<tag>.md when it does not exist yet.
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag
+        description: Existing tag to rebuild and attach assets to
         required: true
         default: v1.0.0
 permissions:
   contents: write
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 jobs:
   package:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ env.TAG }}
       - run: swift test
       - run: UNIVERSAL=1 ./scripts/build-app.sh
       - run: ./scripts/package.sh
         env:
           ALLOW_UNNOTARIZED_PACKAGE: '1'
       - run: ./scripts/dmg.sh
-      - run: gh release upload "$TAG" build/dist/*.zip build/dist/*.dmg build/dist/*.sha256 --clobber
+      - name: Create the release if needed and attach the assets
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            NOTES="docs/release-notes/$TAG.md"
+            if [[ -f "$NOTES" ]]; then
+              gh release create "$TAG" --verify-tag --title "Mac Input Mapper ${TAG#v}" --notes-file "$NOTES"
+            else
+              gh release create "$TAG" --verify-tag --title "Mac Input Mapper ${TAG#v}" --generate-notes
+            fi
+          fi
+          gh release upload "$TAG" build/dist/*.zip build/dist/*.dmg build/dist/*.sha256 --clobber
