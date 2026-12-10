@@ -45,6 +45,13 @@ public struct ScrollSettings: Codable, Hashable {
     public var smooth = true
     public var reverse = false
     public var speed = 1.0
+    /// Tecla + rodinha aproxima a página nos navegadores.
+    public var pageZoom = false
+    public var pageZoomModifier = PageZoomModifier.control
+    /// Ligado, rodinha para cima diminui e para baixo aumenta.
+    public var pageZoomReverse = false
+    /// A página volta ao tamanho normal ao recarregar, fechar ou trocar de aba.
+    public var pageZoomReset = true
 
     public init() {}
 
@@ -53,6 +60,32 @@ public struct ScrollSettings: Codable, Hashable {
         smooth = (try? c.decodeIfPresent(Bool.self, forKey: .smooth)) ?? smooth
         reverse = (try? c.decodeIfPresent(Bool.self, forKey: .reverse)) ?? reverse
         speed = clamp((try? c.decodeIfPresent(Double.self, forKey: .speed)) ?? speed, Self.speedRange, fallback: 1)
+        pageZoom = (try? c.decodeIfPresent(Bool.self, forKey: .pageZoom)) ?? pageZoom
+        pageZoomModifier = (try? c.decodeIfPresent(PageZoomModifier.self, forKey: .pageZoomModifier)) ?? pageZoomModifier
+        pageZoomReverse = (try? c.decodeIfPresent(Bool.self, forKey: .pageZoomReverse)) ?? pageZoomReverse
+        pageZoomReset = (try? c.decodeIfPresent(Bool.self, forKey: .pageZoomReset)) ?? pageZoomReset
+    }
+}
+
+/// Tecla segurada junto com a rodinha para o zoom de página.
+public enum PageZoomModifier: String, Codable, CaseIterable, Hashable {
+    case control, option, command
+
+    /// Máscara de `CGEventFlags`.
+    public var flags: UInt64 {
+        switch self {
+        case .control: return 0x40000
+        case .option: return 0x80000
+        case .command: return 0x100000
+        }
+    }
+
+    public var symbol: String {
+        switch self {
+        case .control: return "⌃"
+        case .option: return "⌥"
+        case .command: return "⌘"
+        }
     }
 }
 

@@ -17,6 +17,7 @@ final class MouseCore {
     let keyboardHID = HIDMonitor(source: .keyboard)
     let scroll = ScrollEngine()
     let pointer = PointerManager()
+    let pageZoom = PageZoom(environment: .live)
     let buttons: ButtonEngine
     let keyboard: KeyRemapper
 
@@ -81,7 +82,7 @@ final class MouseCore {
         ]) { [unowned self] type, event in self.handleButtonTap(type, event) }
 
         scrollTap = EventTap(types: [CGEventType.scrollWheel.rawValue]) { [unowned self] _, event in
-            self.scroll.handle(event)
+            self.pageZoom.handleScroll(event) ? nil : self.scroll.handle(event)
         }
 
         keyTap = EventTap(types: [
@@ -99,6 +100,9 @@ final class MouseCore {
         keyTap.onDisabled = { [weak self] in self?.clearKeyboardState() }
         buttonTap.onDisabled = { [weak self] in self?.buttons.forgetAll() }
         scrollTap.onDisabled = { [weak self] in self?.scroll.reset() }
+        pageZoom.onZoomedChange = { [weak self] in
+            DispatchQueue.main.async { self?.updateKeyTap() }
+        }
         motionTap.onDisabled = { [weak self] in self?.buttons.forgetAll() }
 
         hid.onTrigger = { [unowned self] trigger, pressed, modifiers in
@@ -202,6 +206,7 @@ final class MouseCore {
             self?.keyboard.reset(keepPhysicalReleases: false)
             self?.updateKeyTap()
             self?.scroll.reset()
+            self?.pageZoom.forget()
         }
         // O macOS avisa quando a lista de Acessibilidade muda. Sem isso, uma permissão revogada
         // com a janela de ajustes fechada só era percebida no próximo repouso.
@@ -345,6 +350,7 @@ final class MouseCore {
     private func applyConfig() {
         let config = store.config
         scroll.update(config.scroll)
+        pageZoom.apply(config.scroll, active: config.enabled)
         var pointerSettings = config.pointer
         if !config.enabled { pointerSettings.custom = false }
         pointer.update(pointerSettings)
@@ -370,7 +376,8 @@ final class MouseCore {
 
     private func updateScrollTap() {
         let settings = store.config.scroll
-        if accessibility && store.config.enabled && (settings.smooth || settings.reverse || settings.speed != 1) {
+        if accessibility && store.config.enabled
+            && (settings.smooth || settings.reverse || settings.speed != 1 || settings.pageZoom) {
             scrollTap.start()
         } else {
             scrollTap.stop()
@@ -386,7 +393,7 @@ final class MouseCore {
         let keyboardRules = enabled && store.index.hasKeyboardMappings
         let fallbackEmergency = enabled && keyboard.handlesEmergencyShortcut
         let wantsKeyboard = keyboardRules || fallbackEmergency || (hidReady && !mapped.isEmpty)
-            || keyboard.gestures.isLearning || keyboard.hasCapturedKeys
+            || keyboard.gestures.isLearning || keyboard.hasCapturedKeys || pageZoom.isZoomed
         if accessibility && keyboardRules {
             keyboardDisconnect.start { [weak self] in self?.clearKeyboardState() }
         } else {
@@ -435,6 +442,7 @@ final class MouseCore {
             log("macOS  \(text)\(suppress ? L("  (sinal HID mapeado: bloqueado)", "  (mapped HID signal: blocked)") : "")")
         }
         if suppress { return nil }
+        if pageZoom.handleKey(type, event) { return nil }
         let hadCapturedKeys = keyboard.hasCapturedKeys
         let consumed = keyboard.handle(type, event)
         if hadCapturedKeys != keyboard.hasCapturedKeys {
