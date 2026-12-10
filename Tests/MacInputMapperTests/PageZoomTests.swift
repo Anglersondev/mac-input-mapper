@@ -5,6 +5,7 @@ import XCTest
 
 final class PageZoomTests: XCTestCase {
     private var front: String? = "com.apple.Safari"
+    private var natural = false
     private var pressed: [(CGKeyCode, CGEventFlags)] = []
     private var reposted: [CGEvent] = []
 
@@ -14,6 +15,7 @@ final class PageZoomTests: XCTestCase {
         ]
         let zoom = PageZoom(environment: .init(
             frontApp: { [unowned self] in self.front },
+            naturalScrolling: { [unowned self] in self.natural },
             keyCode: { codes[$0]! },
             press: { [unowned self] in self.pressed.append(($0, $1)) },
             repost: { [unowned self] in self.reposted.append($0) }))
@@ -45,6 +47,16 @@ final class PageZoomTests: XCTestCase {
         XCTAssertTrue(zoom.handleScroll(try wheel(-1)))
         XCTAssertEqual(pressed.last?.0, 27)
         XCTAssertEqual(zoom.steps, 1)
+    }
+
+    /// Com a rolagem natural ligada (padrão do macOS), girar para cima chega negativo e ainda aumenta.
+    func testWheelUpZoomsInWithNaturalScrolling() throws {
+        natural = true
+        let zoom = makeZoom()
+        _ = zoom.handleScroll(try wheel(-1))
+        XCTAssertEqual(pressed.map(\.0), [24])
+        _ = zoom.handleScroll(try wheel(1))
+        XCTAssertEqual(pressed.last?.0, 27)
     }
 
     func testPassesThroughWithoutControlOutsideBrowsersOrWhenOff() throws {

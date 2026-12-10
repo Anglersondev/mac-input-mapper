@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import MacInputMapperShared
 
 /// ⌃ + rodinha vira ⌘+ / ⌘− nos navegadores. É zoom para ler: a página volta ao tamanho normal
@@ -19,6 +20,8 @@ final class PageZoom {
 
     struct Environment {
         var frontApp: () -> String?
+        /// "Rolagem natural" dos Ajustes: com ela ligada, girar para cima chega com valor negativo.
+        var naturalScrolling: () -> Bool
         /// Tecla do layout atual para cada atalho (⌘R é reconhecido pelo caractere, não pela posição).
         var keyCode: (Key) -> CGKeyCode
         /// Aperta e solta a tecla com os modificadores.
@@ -63,13 +66,15 @@ final class PageZoom {
             pendingLines = 0
         }
         let whole = event.getIntegerValueField(.scrollWheelEventDeltaAxis1)
-        let lines = whole != 0 ? Double(whole) : event.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1)
+        let raw = whole != 0 ? Double(whole) : event.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1)
+        // Positivo = rodinha girada para cima, seja qual for a direção de rolagem do sistema.
+        let lines = env.naturalScrolling() ? -raw : raw
         // Rodinhas de alta resolução mandam frações: um passo de zoom por linha inteira.
         // Um giro na direção contrária descarta a sobra da direção anterior.
         if lines * pendingLines < 0 { pendingLines = 0 }
         pendingLines += lines
         while abs(pendingLines) >= 1 {
-            // Rodinha para cima (positivo) aproxima, como ⌘ + rodinha no Chrome.
+            // Rodinha para cima aumenta, para baixo diminui.
             let zoomIn = pendingLines > 0
             env.press(env.keyCode(zoomIn ? .zoomIn : .zoomOut), .maskCommand)
             pendingLines -= zoomIn ? 1 : -1
@@ -123,6 +128,7 @@ final class PageZoom {
 extension PageZoom.Environment {
     static let live = PageZoom.Environment(
         frontApp: { FrontApp.bundleID },
+        naturalScrolling: { UserDefaults.standard.object(forKey: "com.apple.swipescrolldirection") as? Bool ?? true },
         keyCode: { key in
             switch key {
             case .zoomIn: return KeyboardLayout.keyCode(typing: ["=", "+"], fallback: 24)
