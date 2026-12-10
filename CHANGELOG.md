@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0 — Page zoom with the mouse wheel (build 14)
+
+- In web browsers (Safari, Chrome, Edge, Firefox, Arc, Brave, Opera, Vivaldi, Zen), hold Control and turn the mouse wheel to zoom the page: up enlarges, down shrinks, with natural scrolling on or off.
+- While a page is zoomed, reloading (⌘R), closing a tab, switching tabs or going back/forward first sends ⌘0, so the browser does not remember the zoom for that site. The keyboard is watched only while a page is zoomed.
+- Scrolling settings add Page zoom, off by default, with the key (Control, Option or Command), a reverse-direction switch and the automatic reset.
+
+## 1.0.0 — Zoom de página com a rodinha (compilação 14)
+
+Nos navegadores, segure Control e gire a rodinha do mouse para aumentar (para cima) ou diminuir (para baixo) a página. Ao recarregar com ⌘R, fechar ou trocar de aba, a página volta ao tamanho normal. Em Ajustes > Rolagem, o Zoom de página vem desligado e permite escolher a tecla, inverter a direção e desligar a volta automática.
+
 ## 1.0.0 — Pointer reconnect fix (build 13)
 
 - Reapply the saved pointer speed when a mouse reconnects. The Helper kept one unscheduled HID event system client between applications, so its service list stayed on the old mouse and missed the reconnected one until settings changed. Each application now uses a fresh client.
