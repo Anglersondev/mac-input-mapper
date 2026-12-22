@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — Scroll direction and double-click fix (build 16)
 
 - With smooth scrolling off, reversed direction and scroll speed now apply once to every value in the wheel event. Pixel-based apps could keep the old direction, and 2× speed came out as 3× to 4×.
 - A double-click counts when the second press arrives in time, even if the button is released later. Slower double-clicks ran two single clicks.
 
-## Não lançado
+## 1.0.0 — Correção da rolagem e do clique duplo (compilação 16)
 
 Com a rolagem suave desligada, a direção invertida e a velocidade agora valem uma vez só em todos os valores do evento. O clique duplo conta pelo segundo aperto, mesmo que a soltura venha depois; antes, um clique duplo mais lento virava dois cliques simples.
 
