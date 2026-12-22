@@ -23,11 +23,7 @@ Mac Input Mapper makes any mouse and keyboard feel made for your Mac. It is a fr
 - **Precise pointer speed.** Set speed by equivalent DPI and turn mouse acceleration off for consistent aim.
 - **Light and private.** A tiny native Helper runs in the background; everything stays on your Mac.
 
-Mac Input Mapper brings mouse and keyboard customization into one native macOS application. Turn an extra mouse button into a shortcut, assign a physical key to a system action, adjust scrolling and tune pointer movement from the same settings window.
-
-The app is written in Swift with a SwiftUI interface. A separate native Helper handles input in the background. Closing the settings window quits the interface while the Helper continues applying your rules. English is the default language, with Brazilian Portuguese available in settings.
-
-Use it to create shortcuts for everyday work, give the same button different actions in different apps, or customize an external USB or Bluetooth device using the events macOS exposes.
+See the [user guide](docs/GUIDE.md) for mouse gestures, special keys, pointer speed and device compatibility.
 
 ## Features
 
@@ -46,48 +42,6 @@ Use it to create shortcuts for everyday work, give the same button different act
 | Languages | English and Português (Brasil) |
 | Device battery | macOS-reported Bluetooth battery percentages, cached and refreshed on demand |
 
-## Mouse customization
-
-Open **Mouse**, select a connected device and use **Detect button** to identify a supported input. Select its current action to open the searchable action catalog.
-
-Examples include a side button for Back or Forward, the middle button for Mission Control, and a held button or drag gesture for a different shortcut. Double-click and hold actions can be configured from the same mapping. App-specific profiles let you use a button differently in a browser, editor or another application.
-
-## Keyboard remapping and custom shortcuts
-
-Open **Keyboard** and click a key on the visual keyboard to open the action catalog. Mapped keys are highlighted. Use **Detect key** for special keys, combinations or another physical layout, choose an action, then try it in your target application.
-
-The action catalog includes screenshot controls, media playback, volume, screen locking, browser shortcuts, window layouts, opening an app or URL, and inserting text you explicitly configure. Search lets you find an action by its name.
-
-Global rules follow the input signal. Keyboards that send the same signal share that mapping. Standalone modifier remapping is outside this candidate's supported input set. See [compatibility](#supported-devices-and-compatibility) before choosing a hardware-specific workflow.
-
-![Native Mac Input Mapper keyboard settings with clickable physical keys and highlighted mappings](docs/media/keyboard.png)
-
-### Logitech special keys and global capture
-
-In **Keyboard › Special keys**, click an icon (desktop, search, back, dictation, emoji, camera, playback or volume), press that key on the keyboard **without Fn**, then choose an action. The app records the actual signal instead of assuming the camera is F9. The icon's name is saved with the rule and the actual signal appears as **Detected**. **Detect key** accepts any supported key or combination without filtering by brand.
-
-Volume, playback and brightness use one macOS media identity to avoid duplicate HID/Quartz actions. Detection also accepts extended macOS key codes without requiring an entry in the ANSI/F1–F12 table.
-
-The helper reads Consumer HID and the vendor Consumer page (`0xFF0C`, advertised by the K380s), alongside macOS keyboard and media events. The new keyboard HID reader does not read letters or digits. Recording can continue while another application is focused; switch with the mouse to avoid recording the app-switching shortcut.
-
-Rules created in Keyboard are global, keep working with settings closed and support overrides in **Per app**. Keyboards sending the same signal share a rule. Mouse HID triggers remain independent of special keyboard keys.
-
-On the [Pebble Keys 2 K380s](https://support.logi.com/hc/en-us/articles/16170851777047-Getting-Started-Pebble-Keys-2-K380s), **Fn + Esc** switches between icons and F1–F12. **1/2/3 (Easy-Switch)** change the Bluetooth connection; they are outside the ten customizable action keys. The app does not change this firmware behavior.
-
-Screenshot actions send native macOS shortcuts and use the system's capture destination. Proprietary signals without a known Quartz equivalent can be detected without suppressing their original function. Use Diagnostics and test physical keys, repeats, reconnection and profiles before relying on a mapping. Build 12 adds the updated macOS permissions flow.
-
-## Smooth scrolling and mouse acceleration
-
-In **Pointer**, enter **Mouse hardware DPI reference**, then choose an equivalent-DPI preset or type a custom target and click **Apply**. Speed buttons and the slider offer direct control from 0.25× to 4×. **Applied to mouse** appears after the Helper verifies the driver properties for the selected speed. **Reapply** retries the current settings.
-
-The hardware reference describes the DPI already selected on your mouse. Editing it changes the displayed equivalent-DPI values while retaining the current speed. Choose a preset or apply a target to change speed. Consistent equivalent-DPI sensitivity uses acceleration off.
-
-![Mac Input Mapper pointer settings with software DPI presets, custom sensitivity and verified driver feedback](docs/media/pointer.png)
-
-In **Scrolling**, adjust the wheel's speed, direction and smooth-scrolling behavior. Turn on **Page zoom** to zoom web pages with Control + scroll wheel: wheel up zooms in, wheel down zooms out. The page returns to normal size when you reload (⌘R), close or switch tabs, so the browser does not remember the zoom. Choose the key (Control, Option or Command), reverse the direction or keep the zoom. In **Pointer**, configure pointer speed and acceleration. Linear tracking is available when the mouse driver supports the required controls.
-
-The Helper reapplies saved pointer settings during startup, when the session resumes and when a mouse reconnects. In **General**, enable **Open at login** so this happens without opening settings. Pointer speed after logout and login remains a hardware validation item for this candidate.
-
 ## Download and install
 
 1. Download **[MacInputMapper-1.0.0.dmg](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.0.0.dmg)** (or the [ZIP](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.0.0.zip)) from the [latest release](https://github.com/Anglersondev/mac-input-mapper/releases/latest).
@@ -102,12 +56,6 @@ The release uses ad-hoc signing and has not been notarized. Review its release n
 shasum -a 256 -c MacInputMapper-1.0.0.zip.sha256
 ```
 
-### Upgrading from Pulso or Mouse Mapper Mac
-
-Mac Input Mapper keeps the established Pulso bundle identifiers and local configuration directory so existing Pulso profiles can be reused. On a new setup, it imports Mouse Mapper Mac settings when available. A change of signing identity may require you to grant macOS permissions again.
-
-Keep one remapper active while testing a mapping to avoid duplicated actions. The [privacy policy](PRIVACY.md) explains where configuration files and configured text snippets are stored.
-
 ## macOS permissions
 
 | Permission | Purpose |
@@ -116,9 +64,7 @@ Keep one remapper active while testing a mapping to avoid duplicated actions. Th
 | Input Monitoring | Lets the helper read special keys and supported buttons that expose keyboard, media or HID signals. |
 | Login Items | Starts the Helper at login when you enable automatic startup |
 
-**Allow helper** opens the corresponding pane and reveals the current copy in Finder. When the helper reports that access is missing, the app attempts to clear its previous decision for that access. In System Settings, choose **Add (+)** and confirm with Touch ID or your password if asked. Use **Copy path** and **⇧⌘G** in the file picker to locate the current copy.
-
-On macOS 27.3, remapping access for general apps is under **System & App Protection Override**. Input Monitoring remains separate. Limiting control to specific apps can restrict global remapping. [Apple’s changes in macOS 27.3](https://developer.apple.com/news/?id=oqng0zjk)
+**Allow helper** opens the right pane in System Settings. The [user guide](docs/GUIDE.md#macos-permissions) covers macOS 27.3 and what to do if access is still missing.
 
 ## System requirements
 
@@ -130,34 +76,6 @@ On macOS 27.3, remapping access for general apps is under **System & App Protect
 | Build tools | Swift 5.9 or later and the macOS SDK. Xcode with XCTest for the test suite |
 
 The deployment target is macOS 13. Build and test CI runs on macOS 15 for Apple silicon and Intel. Hardware checks and a macOS 13 runtime check remain part of the stable-release gate.
-
-## Supported devices and compatibility
-
-The device summary shows the Bluetooth battery percentage when macOS reports it. Readings are cached for five minutes and can be refreshed manually while settings are open. Battery queries run outside the UI thread. The Helper does not poll for battery levels. The local check reported 100% for the Pebble K380s and no battery value for the UGREEN BLE Mouse. Devices without a reported value display **Battery unavailable**.
-
-Mac Input Mapper handles standard mouse clicks, keyboard signals and supported HID inputs using macOS interfaces. Device discovery detected a Logitech Pebble K380s and a UGREEN BLE Mouse during the local audit.
-
-Button availability depends on what macOS and the driver expose. Firmware controls, proprietary vendor features, lighting and multitouch gestures require device-specific support. Physical ANSI, ISO and ABNT2 layouts, Bluetooth reconnection and disconnects during a remap are included in the [validation matrix](docs/RELEASE.md).
-
-## Performance, privacy and security
-
-The interface and input engine run as separate native processes. Closing settings releases the interface, leaving the Helper to process configured inputs. The Swift package declares no external runtime dependencies.
-
-Input is processed locally. Ordinary typing is not recorded, and the app has no telemetry service. Configured mappings, text snippets and preferences remain on the Mac. Optional diagnostics run on demand and use the authenticated local app-to-Helper channel.
-
-The candidate adds signed-peer IPC checks, serialized configuration transactions, mandatory backups before recovering invalid configuration, and shared synthetic-key tracking. Read the [technical audit](docs/AUDIT.md), [privacy policy](PRIVACY.md) and [security policy](SECURITY.md) for evidence and limitations.
-
-## Validation status
-
-The current regression suite covers input handling, configuration recovery, concurrent edits, equivalent-DPI conversion, verified pointer feedback and battery parsing. GitHub Actions runs XCTest, Universal compilation and packaging on Intel and Apple silicon. [View results for the current application code](https://github.com/Anglersondev/mac-input-mapper/actions/runs/46704078312).
-
-The native interface was checked on an Apple silicon Mac. Choosing 3200 equivalent DPI with a 1600 reference set 2× speed and the expected driver resolution. Choosing 1600 restored 1×. The latest authorization and physical shortcut test will be completed by the user after manual installation. Active-input performance, logout/login and the full hardware matrix remain in the [release checklist](docs/RELEASE.md).
-
-## Comparing mouse and keyboard tools for Mac
-
-Mac Input Mapper combines mouse buttons, keyboard rules, scrolling and pointer controls. When comparing it with Logi Options+, Karabiner-Elements, Mac Mouse Fix, LinearMouse, BetterMouse or SteerMouse, check the inputs and device features you need, each app's permission requirements and its current release status.
-
-For Mac Input Mapper, the feature table describes implemented controls. The compatibility section and technical audit document the boundaries of this release candidate.
 
 ## Frequently asked questions
 
@@ -187,7 +105,7 @@ Open **Pointer** and enable custom pointer controls. Linear tracking depends on 
 
 ### Does it work with every keyboard and mouse?
 
-Support depends on the events the device exposes to macOS. The compatibility section lists the scope and remaining physical-device checks.
+Support depends on the events the device exposes to macOS. The [compatibility section](docs/GUIDE.md#supported-devices-and-compatibility) lists the scope and remaining physical-device checks.
 
 ### Does it need to stay open?
 
@@ -209,7 +127,7 @@ cd mac-input-mapper
 ./scripts/build-app.sh
 ```
 
-The app is written to `build/Mac Input Mapper.app`. Build a Universal app, run tests or create the candidate archive with the following commands.
+The app is written to `build/Mac Input Mapper.app`. Build a Universal app, run tests or create the release files with the following commands.
 
 ```sh
 UNIVERSAL=1 ./scripts/build-app.sh
