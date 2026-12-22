@@ -60,13 +60,14 @@ final class ScrollEngine {
             (CGEventField.scrollWheelEventDeltaAxis1, CGEventField.scrollWheelEventPointDeltaAxis1, CGEventField.scrollWheelEventFixedPtDeltaAxis1),
             (.scrollWheelEventDeltaAxis2, .scrollWheelEventPointDeltaAxis2, .scrollWheelEventFixedPtDeltaAxis2),
         ] {
+            // Lê os três antes de gravar: mudar o campo de linhas faz o macOS recalcular os outros
+            // dois, e o fator era aplicado duas vezes (invertido duas vezes, voltava ao original).
             let l = Double(e.getIntegerValueField(line))
-            if l != 0 {
-                let scaled = l * factor
-                e.setIntegerValueField(line, value: Int64(scaled.rounded(.awayFromZero)))
-            }
-            e.setIntegerValueField(point, value: Int64((Double(e.getIntegerValueField(point)) * factor).rounded()))
-            e.setDoubleValueField(fixed, value: e.getDoubleValueField(fixed) * factor)
+            let p = Double(e.getIntegerValueField(point))
+            let f = e.getDoubleValueField(fixed)
+            if l != 0 { e.setIntegerValueField(line, value: Int64((l * factor).rounded(.awayFromZero))) }
+            e.setDoubleValueField(fixed, value: f * factor)
+            e.setIntegerValueField(point, value: Int64((p * factor).rounded()))
         }
     }
 

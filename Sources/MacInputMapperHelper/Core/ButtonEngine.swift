@@ -100,6 +100,8 @@ final class ButtonEngine {
             p.holdTimer = env.scheduler.schedule(after: holdDelay) { [weak self] in self?.fireHold(trigger) }
         }
         presses[trigger] = p
+        // O segundo aperto chegou a tempo: a soltura decide, sem o prazo vencer no meio dele.
+        if actions[.doubleClick] != nil { pendingClick[trigger]?.work.cancel() }
         updateDragTracking()
         return true
     }
@@ -151,6 +153,7 @@ final class ButtonEngine {
                     p.holdTimer?.cancel()
                     p.holdTimer = nil
                     presses[trigger] = p
+                    flushPendingClick(trigger)
                     env.perform(action)
                     continue
                 }
@@ -183,15 +186,18 @@ final class ButtonEngine {
         p.holdTimer = nil
         p.native = true
         presses[trigger] = p
-        // Um primeiro clique esperando o segundo toque acontece antes do arraste.
-        if let pending = pendingClick.removeValue(forKey: trigger) {
-            pending.work.cancel()
-            click(trigger, pending.press)
-        }
+        flushPendingClick(trigger)
         env.replayPress(button, location)
         updateDragTracking()
         // Este evento chegaria antes do aperto reproduzido; os próximos já passam.
         return true
+    }
+
+    /// O segundo aperto virou outra coisa (segurar, arrastar): o primeiro clique acontece antes dela.
+    private func flushPendingClick(_ trigger: Trigger) {
+        guard let pending = pendingClick.removeValue(forKey: trigger) else { return }
+        pending.work.cancel()
+        click(trigger, pending.press)
     }
 
     private func click(_ trigger: Trigger, _ p: Press) {
@@ -207,6 +213,7 @@ final class ButtonEngine {
         p.consumed = true
         p.holdTimer = nil
         presses[trigger] = p
+        flushPendingClick(trigger)
         env.perform(action)
         updateDragTracking()
     }
