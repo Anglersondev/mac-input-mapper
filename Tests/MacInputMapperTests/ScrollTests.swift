@@ -169,6 +169,30 @@ final class ScrollEngineTests: XCTestCase {
         XCTAssertEqual(out?.getIntegerValueField(.scrollWheelEventDeltaAxis1), -2)
     }
 
+    /// Mudar o campo de linhas faz o macOS recalcular os outros dois: os três precisam sair coerentes.
+    func testEveryDeltaFieldFollowsDirectionAndSpeedWithoutSmoothing() throws {
+        let cases: [(reverse: Bool, speed: Double, lines: Int32)] = [
+            (true, 1, 1), (true, 1, 3), (false, 2, 1), (false, 2, 3), (true, 2, 3), (false, 0.5, 2),
+        ]
+        for c in cases {
+            let engine = ScrollEngine()
+            var s = ScrollSettings()
+            s.smooth = false
+            s.reverse = c.reverse
+            s.speed = c.speed
+            engine.update(s)
+            let e = try lineEvent(c.lines)
+            let factor = (c.reverse ? -1.0 : 1.0) * c.speed
+            let line = Double(e.getIntegerValueField(.scrollWheelEventDeltaAxis1))
+            let point = Double(e.getIntegerValueField(.scrollWheelEventPointDeltaAxis1))
+            let fixed = e.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1)
+            let out = try XCTUnwrap(engine.handle(e))
+            XCTAssertEqual(Double(out.getIntegerValueField(.scrollWheelEventDeltaAxis1)), line * factor, "linhas \(c)")
+            XCTAssertEqual(Double(out.getIntegerValueField(.scrollWheelEventPointDeltaAxis1)), point * factor, "pixels \(c)")
+            XCTAssertEqual(out.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1), fixed * factor, accuracy: 1e-6, "valor preciso \(c)")
+        }
+    }
+
     func testSlowSpeedWithoutSmoothingNeverDropsANotch() throws {
         let engine = ScrollEngine()
         var s = ScrollSettings()

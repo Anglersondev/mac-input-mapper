@@ -99,6 +99,55 @@ final class ButtonEngineTests: XCTestCase {
         XCTAssertEqual(performed, [.back], "a janela é no máximo 0,3 s")
     }
 
+    func testSecondPressInsideWindowCountsEvenWhenReleasedLater() {
+        configure([.map(back, .click, .back), .map(back, .doubleClick, .missionControl)])
+        click(back)
+        scheduler.advance(by: 0.25)
+        XCTAssertTrue(engine.press(back))
+        scheduler.advance(by: 0.12)
+        XCTAssertEqual(performed, [], "o prazo vale até o segundo aperto, não até a soltura")
+        XCTAssertTrue(engine.release(back))
+        scheduler.advance(by: 1)
+        XCTAssertEqual(performed, [.missionControl])
+        XCTAssertTrue(engine.isIdle)
+    }
+
+    func testSecondPressAfterWindowIsAnotherClick() {
+        configure([.map(back, .click, .back), .map(back, .doubleClick, .missionControl)])
+        click(back)
+        scheduler.advance(by: 0.31)
+        click(back)
+        scheduler.advance(by: 1)
+        XCTAssertEqual(performed, [.back, .back])
+        XCTAssertTrue(engine.isIdle)
+    }
+
+    func testHoldOnSecondPressStillRunsTheFirstClick() {
+        configure([.map(back, .click, .back), .map(back, .doubleClick, .missionControl), .map(back, .hold, .showDesktop)])
+        click(back)
+        scheduler.advance(by: 0.1)
+        XCTAssertTrue(engine.press(back))
+        scheduler.advance(by: 0.4)
+        XCTAssertEqual(performed, [.back, .showDesktop])
+        XCTAssertTrue(engine.release(back))
+        scheduler.advance(by: 1)
+        XCTAssertEqual(performed, [.back, .showDesktop])
+        XCTAssertTrue(engine.isIdle)
+    }
+
+    func testDragGestureOnSecondPressStillRunsTheFirstClick() {
+        configure([.map(back, .click, .back), .map(back, .doubleClick, .missionControl), .map(back, .dragRight, .spaceRight)])
+        click(back)
+        scheduler.advance(by: 0.1)
+        XCTAssertTrue(engine.press(back))
+        engine.move(dx: 80, dy: 0)
+        XCTAssertEqual(performed, [.back, .spaceRight])
+        XCTAssertTrue(engine.release(back))
+        scheduler.advance(by: 1)
+        XCTAssertEqual(performed, [.back, .spaceRight])
+        XCTAssertTrue(engine.isIdle)
+    }
+
     func testDoubleClickWindowFollowsShorterSystemSetting() {
         systemDoubleClick = 0.2
         configure([.map(back, .click, .back), .map(back, .doubleClick, .missionControl)])
