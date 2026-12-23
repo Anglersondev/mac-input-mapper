@@ -8,7 +8,7 @@ Remap mouse side buttons and special keyboard keys across macOS. Create global s
 
 **[Download for macOS](https://github.com/Anglersondev/mac-input-mapper/releases/latest)** · [Website](https://anglersondev.github.io/mac-input-mapper/) · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Support development](https://pixgg.com/Anglerson)
 
-**Current version — 1.0.0 (build 16).** This release uses ad-hoc signing and has not been notarized. Hardware validation, Developer ID signing and notarization are tracked in the [release checklist](docs/RELEASE.md).
+**Current version — 1.1.** This release uses ad-hoc signing and has not been notarized. Hardware validation, Developer ID signing and notarization are tracked in the [release checklist](docs/RELEASE.md).
 
 ![Native Mac Input Mapper mouse settings with button mappings and a connected Bluetooth mouse](docs/media/mouse.png)
 
@@ -44,7 +44,7 @@ See the [user guide](docs/GUIDE.md) for mouse gestures, special keys, pointer sp
 
 ## Download and install
 
-1. Download **[MacInputMapper-1.0.0.dmg](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.0.0.dmg)** (or the [ZIP](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.0.0.zip)) from the [latest release](https://github.com/Anglersondev/mac-input-mapper/releases/latest).
+1. Download **[MacInputMapper-1.1.0.dmg](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.1.0.dmg)** (or the [ZIP](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.1.0.zip)) from the [latest release](https://github.com/Anglersondev/mac-input-mapper/releases/latest).
 2. Open the DMG, drag **Mac Input Mapper.app** into **Applications**, and open it.
 3. In **Permissions**, use **Allow helper** next to the required access and authorize **Mac Input Mapper Helper** in System Settings.
 4. Create a mapping in **Mouse** or **Keyboard**. A new configuration starts paused. Use the sidebar's play button to enable it.
@@ -53,7 +53,7 @@ See the [user guide](docs/GUIDE.md) for mouse gestures, special keys, pointer sp
 The release uses ad-hoc signing and has not been notarized. Review its release notes and the macOS security prompts before installation. A SHA-256 file is attached to the release. Put both downloaded files in the same directory and run the following command there to check the archive.
 
 ```sh
-shasum -a 256 -c MacInputMapper-1.0.0.zip.sha256
+shasum -a 256 -c MacInputMapper-1.1.0.zip.sha256
 ```
 
 ## macOS permissions
@@ -132,7 +132,7 @@ The app is written to `build/Mac Input Mapper.app`. Build a Universal app, run t
 ```sh
 UNIVERSAL=1 ./scripts/build-app.sh
 swift test
-./scripts/package.sh 1.0.0
+./scripts/package.sh 1.1.0
 ./scripts/dmg.sh
 ```
 

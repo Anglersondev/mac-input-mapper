@@ -8,7 +8,7 @@ Remapeie botões do mouse e teclas especiais no macOS. Crie atalhos globais, con
 
 **[Baixar para macOS](https://github.com/Anglersondev/mac-input-mapper/releases/latest)** · [Site](https://anglersondev.github.io/mac-input-mapper/pt-br/) · [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Apoiar o desenvolvimento](https://pixgg.com/Anglerson)
 
-**Versão atual — 1.0.0 (compilação 16).** Esta versão usa assinatura ad hoc e ainda não foi notarizada. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
+**Versão atual — 1.1.** Esta versão usa assinatura ad hoc e ainda não foi notarizada. A validação de hardware, a assinatura Developer ID e a notarização estão na [lista de verificação do lançamento](docs/RELEASE.md).
 
 ![Ajustes nativos do Mac Input Mapper com mapeamento de botões e um mouse Bluetooth conectado](docs/media/mouse.png)
 
@@ -44,7 +44,7 @@ Veja o [guia de uso](docs/GUIDE.pt-BR.md) para gestos do mouse, teclas especiais
 
 ## Download e instalação
 
-1. Baixe **[MacInputMapper-1.0.0.dmg](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.0.0.dmg)** (ou o [ZIP](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.0.0.zip)) pela [versão mais recente](https://github.com/Anglersondev/mac-input-mapper/releases/latest).
+1. Baixe **[MacInputMapper-1.1.0.dmg](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.1.0.dmg)** (ou o [ZIP](https://github.com/Anglersondev/mac-input-mapper/releases/latest/download/MacInputMapper-1.1.0.zip)) pela [versão mais recente](https://github.com/Anglersondev/mac-input-mapper/releases/latest).
 2. Abra o DMG, arraste o **Mac Input Mapper.app** para **Aplicativos** e abra-o.
 3. Em **Permissões**, use **Autorizar Helper** ao lado do acesso necessário e autorize o **Mac Input Mapper Helper** nos Ajustes do Sistema.
 4. Crie um mapeamento em **Mouse** ou **Teclado**. Uma configuração nova começa pausada. Use o botão de reprodução da barra lateral para ativar.
@@ -53,7 +53,7 @@ Veja o [guia de uso](docs/GUIDE.pt-BR.md) para gestos do mouse, teclas especiais
 A versão usa assinatura ad hoc e ainda não passou por notarização. Confira as notas da versão e os avisos de segurança do macOS antes de instalar. Um arquivo SHA-256 acompanha o download. Coloque os dois arquivos na mesma pasta e execute nela o comando abaixo para verificar o ZIP.
 
 ```sh
-shasum -a 256 -c MacInputMapper-1.0.0.zip.sha256
+shasum -a 256 -c MacInputMapper-1.1.0.zip.sha256
 ```
 
 ## Permissões do macOS
@@ -120,7 +120,7 @@ O resultado fica em `build/Mac Input Mapper.app`. Use os comandos abaixo para co
 ```sh
 UNIVERSAL=1 ./scripts/build-app.sh
 swift test
-./scripts/package.sh 1.0.0
+./scripts/package.sh 1.1.0
 ./scripts/dmg.sh
 ```
 
