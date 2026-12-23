@@ -12,7 +12,8 @@ struct AboutPage: View {
         let value = Bundle.main.object(forInfoDictionaryKey: "MacInputMapperReleaseLabel") as? String
             ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
             ?? "dev"
-        return value == "1.0.0" ? "1.0" : value
+        // 1.1.0 aparece como 1.1.
+        return value.filter { $0 == "." }.count == 2 && value.hasSuffix(".0") ? String(value.dropLast(2)) : value
     }
 
     var body: some View {

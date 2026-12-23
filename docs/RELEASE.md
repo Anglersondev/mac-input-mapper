@@ -2,7 +2,7 @@
 
 ## Current release
 
-**[Mac Input Mapper 1.0](https://github.com/Anglersondev/mac-input-mapper/releases/latest)** (build 16) fixes scroll direction and speed with smooth scrolling off and slower double-clicks. It also includes page zoom with a key + mouse wheel in web browsers, reapplies the saved pointer speed when a mouse reconnects, detects special keyboard keys and supports global mappings, with a permissions setup that opens the correct macOS panels and can clear outdated Helper permission records. A Universal ZIP and SHA-256 checksum accompany the release. The package uses ad-hoc signing and has not been notarized.
+**[Mac Input Mapper 1.1](https://github.com/Anglersondev/mac-input-mapper/releases/latest)** fixes scroll direction and speed with smooth scrolling off and slower double-clicks. It also includes page zoom with a key + mouse wheel in web browsers, reapplies the saved pointer speed when a mouse reconnects, detects special keyboard keys and supports global mappings, with a permissions setup that opens the correct macOS panels and can clear outdated Helper permission records. A Universal ZIP and SHA-256 checksum accompany the release. The package uses ad-hoc signing and has not been notarized.
 
 The workflow runs XCTest, Universal compilation and packaging on both architectures. [View macOS CI runs](https://github.com/Anglersondev/mac-input-mapper/actions/workflows/macos.yml).
 
@@ -14,7 +14,7 @@ Mac Input Mapper provides mouse button and keyboard key remapping, custom keyboa
 
 - Minimum OS: macOS 13 Ventura.
 - Architectures: Apple silicon and Intel in one bundle. A universal binary does not replace runtime verification on each platform.
-- Install: unzip **MacInputMapper-1.0.0.zip**, move the app into Applications, open it, and grant only the permissions documented in the README.
+- Install: unzip **MacInputMapper-1.1.0.zip**, move the app into Applications, open it, and grant only the permissions documented in the README.
 - The published release includes a SHA-256 checksum and download link. Developer ID signing and notarization remain pending.
 
 ## macOS validation matrix
@@ -38,6 +38,6 @@ Set `SIGN_IDENTITY` to a valid Developer ID Application identity. Build with `UN
 
 ## Português (Brasil)
 
-A versão [1.0](https://github.com/Anglersondev/mac-input-mapper/releases/latest) (compilação 16) corrige a direção e a velocidade da rolagem com a rolagem suave desligada e o clique duplo mais lento. Ela também inclui o zoom de página com tecla + rodinha nos navegadores, reaplica a velocidade do ponteiro quando o mouse reconecta, detecta teclas especiais, aplica regras globais e abre os painéis de permissões corretos para o Helper no macOS. O pacote Universal usa assinatura ad hoc. A notarização e a validação física completa permanecem pendentes. A autorização e a instalação desta atualização ficam a cargo do usuário.
+A versão [1.1](https://github.com/Anglersondev/mac-input-mapper/releases/latest) corrige a direção e a velocidade da rolagem com a rolagem suave desligada e o clique duplo mais lento. Ela também inclui o zoom de página com tecla + rodinha nos navegadores, reaplica a velocidade do ponteiro quando o mouse reconecta, detecta teclas especiais, aplica regras globais e abre os painéis de permissões corretos para o Helper no macOS. O pacote Universal usa assinatura ad hoc. A notarização e a validação física completa permanecem pendentes. A autorização e a instalação desta atualização ficam a cargo do usuário.
 
 A matriz acima registra os testes de hardware, retomada de sessão, consumo e distribuição que ainda precisam ser concluídos.

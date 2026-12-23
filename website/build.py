@@ -137,7 +137,7 @@ for lang, c in COPY.items():
             "description": c["description"], "operatingSystem": "macOS 13 or later",
             "url": current, "downloadUrl": download, "applicationCategory": "UtilitiesApplication",
             "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"},
-            "softwareVersion": "1.0.0", "inLanguage": lang, "screenshot": base + "assets/mouse.png", "isAccessibleForFree": True, "license": repo + "/blob/main/LICENSE",
+            "softwareVersion": "1.1.0", "inLanguage": lang, "screenshot": base + "assets/mouse.png", "isAccessibleForFree": True, "license": repo + "/blob/main/LICENSE",
             "featureList": [heading for heading, _ in c["items"]], "author": {"@type": "Person", "name": "Anglerson", "url": SITE},
         }
         faq = {
